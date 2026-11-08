@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.1
+
+### Added
+
+- Publish package discovery metadata, the README, the changelog, and the MIT
+  license with this version.
+
+### Changed
+
+- Update the `Livt.Collections` dependency to 1.4.2. Existing component APIs
+  remain unchanged from 1.8.0.
+
 ## 1.8.0
 
 ### Added

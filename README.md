@@ -7,7 +7,7 @@ can depend on `Livt.IO` instead of separate `Ram` or `Uart` packages.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes and migration details.
 
-Version 1.8.0 provides the following hardware components and contracts:
+Version 1.8.1 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -51,7 +51,7 @@ Version 1.8.0 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.8.0"
+"Livt.IO" = "1.8.1"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
@@ -71,8 +71,10 @@ insert a second synchronization transaction for `cross`; physical placement,
 timing constraints and CDC sign-off remain integration responsibilities. See
 [MII integration](docs/mii.md) for the protocol and reset contract.
 
-Existing consumer APIs and the `Livt.Collections 1.4.0` dependency remain
-unchanged. Building this release requires a Livt compiler with `cross` support.
+Existing consumer APIs are unchanged. Version 1.8.1 updates the
+`Livt.Collections` dependency to 1.4.2 and publishes package documentation and
+discovery metadata. Building this release requires a Livt compiler with `cross`
+support.
 
 ## 📚 Namespaces
 
@@ -240,7 +242,7 @@ compiler one common implementation contract. The wrappers delegate scheduled
 methods with `IBufferedUart by buffered`. Applications can hold an `IBufferedUart`
 reference when substitution is useful, or use a concrete component type directly.
 `Uart` remains available for custom unbuffered compositions. The shared FIFO
-dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.0`.
+dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.2`.
 
 - `TryTransmit(data) bool` reports FIFO acceptance, not wire completion.
 - `TryReceive(data: out byte) bool` atomically removes a byte. Failure assigns
