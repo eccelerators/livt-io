@@ -7,7 +7,7 @@ can depend on `Livt.IO` instead of separate `Ram` or `Uart` packages.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes and migration details.
 
-Version 1.8.2 provides the following hardware components and contracts:
+Version 1.8.3 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -51,15 +51,24 @@ Version 1.8.2 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.8.2"
+"Livt.IO" = "1.8.3"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
 should depend on `Livt.IO`; `Livt.IO` supersedes the standalone `Ram` and `Uart` packages for new code.
 
-## New in 1.8.2
+## New in 1.8.3
 
-Buffered UARTs use `Livt.Collections 1.4.3` for aligned FIFO requests and
+MII signal bindings and the asynchronous FIFO use explicit live inputs to keep
+requests, payloads and acceptance aligned with their owning clock edges. The
+adapter retains its explicit clock-domain synchronizers and two-slot response
+buffer. This release uses `Livt.Collections 1.4.4` and adds edge-level buffer
+coverage alongside the existing 10/100 Mb/s loopback and abort tests. See
+[MII integration](docs/mii.md) for timing and physical integration requirements.
+
+## Buffered UART admission
+
+Buffered UARTs use `Livt.Collections 1.4.4` for aligned FIFO requests and
 acceptance. An empty transmit queue accepts a byte even when launch permission
 is blocked; a full queue rejects new bytes until space is available. Acceptance
 means the byte has entered the queue, not that its serial frame has completed.
@@ -249,7 +258,7 @@ compiler one common implementation contract. The wrappers delegate scheduled
 methods with `IBufferedUart by buffered`. Applications can hold an `IBufferedUart`
 reference when substitution is useful, or use a concrete component type directly.
 `Uart` remains available for custom unbuffered compositions. The shared FIFO
-dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.3`.
+dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.4`.
 
 - `TryTransmit(data) bool` reports FIFO acceptance, not wire completion.
 - `TryReceive(data: out byte) bool` atomically removes a byte. Failure assigns

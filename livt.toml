@@ -1,6 +1,6 @@
 [project]
 name = "Livt.IO"
-version = "1.8.2"
+version = "1.8.3"
 description = "Memory, UART, I2C, SPI, and Ethernet input/output components for Livt hardware designs."
 authors = ["Denis Vasilík"]
 repository = "https://github.com/eccelerators/livt-io"
@@ -25,6 +25,7 @@ components = [
     "Mii100Test",
     "Mii10Test",
     "MiiReceiverTest",
+    "MiiReadBufferTest",
     "MiiAbortTest",
     "MiiLateAbortTest",
     "MiiLateLinkLossTest",
@@ -83,4 +84,4 @@ warnings = ["all"]
 warnings = ["all"]
 
 [dependencies]
-Livt.Collections = "1.4.3"
+Livt.Collections = "1.4.4"

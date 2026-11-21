@@ -58,8 +58,13 @@ component MiiTransmitter
 	/**
 	 * Borrows committed frame metadata and FIFO output in the transmit domain.
 	 */
-	new(domain: IContext, commit: bool, drop: bool,
-		valid: bool, data: logic[11])
+	new(
+		domain: IContext,
+		commit: in bool,
+		drop: in bool,
+		valid: in bool,
+		data: in logic[11]
+	)
 	{
 		this.context = domain
 		this.commit = commit

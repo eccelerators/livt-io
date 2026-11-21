@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.8.3
+
+### Changed
+
+- Bind MII receive, transmit, startup and response-buffer inputs as live signals
+  so data and flow control are sampled on the same media-clock edge.
+- Use `Livt.Collections 1.4.4` for asynchronous FIFO transfer-edge alignment.
+- Keep SPI test-bus observation continuous after its one-time initialization.
+
+### Added
+
+- Cycle-level MII response-buffer coverage for full backpressure, simultaneous
+  consumption and refill, payload ordering and inactive-state clearing.
+
+### Compatibility
+
+- Existing MII adapter and SPI controller constructor calls remain unchanged.
+  MII clock/reset coordination and physical CDC constraints are still required.
+
 ## 1.8.2
 
 ### Changed

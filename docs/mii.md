@@ -1,4 +1,4 @@
-# MII Ethernet — Livt.IO 1.4.0
+# MII Ethernet
 
 `MiiAdapter` connects the existing `EthernetReceiver` and `EthernetTransmitter`
 to a full-duplex MII PHY. `Dp83848Phy` manages the DP83848 family through the
@@ -11,7 +11,7 @@ clock, hardware reset, and startup permission.
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.4.0"
+"Livt.IO" = "1.8.3"
 ```
 
 Construction fragment inside a component whose context runs at 50 MHz:
@@ -40,6 +40,16 @@ The adapter implements `IEthernetMedia`. It owns two 2048-entry, 11-bit FIFOs
 requesting block RAM through `Livt.Collections.AsyncFifo`. Tokens include byte
 and boundary/error flags. Payload RAM is not reset. Check target synthesis
 reports for actual memory mapping.
+
+The internal MII engines and FIFO endpoints declare their request, payload and
+flow-control constructor parameters as `in` signals. These are live bindings,
+not additional sampling registers. The consumer samples acceptance at its clock
+edge, and the FIFO publishes the accepted read's payload and validity after
+that edge. The two-slot read buffer reserves space for the arriving response,
+holds its head stable under backpressure and can consume and refill together.
+The [buffer edge test](../tests/ethernet/MiiReadBufferTest.lvt) checks this contract.
+Explicit pointer and mailbox synchronizers still provide the intended CDC stages;
+live wiring is not itself a clock-domain synchronizer.
 
 TX accepts one complete wire frame, including preamble/SFD/FCS, before starting
 serialization. Admission is paced at one byte per four MAC cycles to preserve

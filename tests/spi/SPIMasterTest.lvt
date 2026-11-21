@@ -182,7 +182,7 @@ component SPIMasterTestBus : SPIBus
 		var recordedClockEdges: int = 0
 		var recordedDeselectHold: int = 0
 
-		state {
+		state Sample {
 			elapsedTicks = elapsedTicks + 1
 
 			if (this.chip_select_n == 0b0 && this.sclk == 0b0) {
@@ -253,6 +253,7 @@ component SPIMasterTestBus : SPIBus
 			this.deselectHoldTicks = recordedDeselectHold
 			previousSclk = this.sclk
 			previousChipSelect = this.chip_select_n
+			goto Sample
 		}
 	}
 }

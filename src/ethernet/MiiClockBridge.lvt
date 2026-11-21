@@ -43,8 +43,13 @@ component MiiClockBridge<CAPACITY: int>
 	 * Owns the FIFO, startup endpoints and response buffer; borrows the consumer read context.
 	 * Write-side components use the producer context and read-side components use readDomain.
 	 */
-	new(writeDomain: IContext, readDomain: IContext, writeValid: bool,
-		writeData: logic[11], readReady: bool)
+	new(
+		writeDomain: IContext,
+		readDomain: IContext,
+		writeValid: in bool,
+		writeData: in logic[11],
+		readReady: in bool
+	)
 	{
 		this.writeValid = writeValid
 		this.writeData = writeData

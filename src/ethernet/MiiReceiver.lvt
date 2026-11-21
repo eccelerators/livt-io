@@ -38,7 +38,13 @@ component MiiReceiver
 	/**
 	 * Borrows physical RX pins and FIFO admission in the receive domain.
 	 */
-	new(domain: IContext, rxData: logic[4], rxValid: logic, rxError: logic, ready: bool)
+	new(
+		domain: IContext,
+		rxData: in logic[4],
+		rxValid: in logic,
+		rxError: in logic,
+		ready: in bool
+	)
 	{
 		this.context = domain
 		this.rxData = rxData

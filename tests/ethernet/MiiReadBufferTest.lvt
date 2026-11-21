@@ -1,0 +1,111 @@
+namespace Livt.IO.Tests
+
+using Livt.IO
+
+/**
+ * Checks the two-slot response buffer at individual clock edges.
+ */
+@Test
+@Context(ClockFrequency = 50MHz)
+component MiiReadBufferTest
+{
+	// Owned buffer and combinational request/response stimulus.
+	buffer: MiiReadBuffer
+	active: bool
+	responseValid: bool
+	response: logic[11]
+	ready: bool
+
+	// Observe the signal boundary without a scheduled component-field accessor.
+	valid: bool
+	pop: bool
+	data: logic[11]
+
+	// Bounded test sequence, advanced once per clock edge.
+	run: bool
+	phase: uint
+	done: bool
+
+	/**
+	 * Binds the buffer to live same-clock signals.
+	 */
+	new()
+	{
+		buffer = new MiiReadBuffer(
+			context,
+			active,
+			responseValid,
+			response,
+			ready
+		)
+	}
+
+	/**
+	 * Fills both slots, stalls, replaces a consumed token and clears pending data.
+	 */
+	process Drive[]()
+	{
+		active = run && phase != 0 && phase != 10 && phase != 11
+		responseValid = run && (phase == 1 || phase == 2 || phase == 5 || phase == 9)
+		ready = run && (phase == 4 || phase == 5 || phase == 7)
+		response = 0x11
+		valid = buffer.valid
+		pop = buffer.pop
+		data = buffer.data
+
+		if (phase == 2) {
+			response = 0x22
+		} elif (phase == 5) {
+			response = 0x33
+		} elif (phase == 9) {
+			response = 0x44
+		}
+	}
+
+	/**
+	 * Checks reservation and the old head before the buffer updates on each edge.
+	 */
+	process Observe()
+	{
+		state {
+			if (run && !done) {
+				if (phase == 0 || phase == 10 || phase == 11) {
+					assert !valid
+					assert !pop
+				} elif (phase == 1 || phase == 8 || phase == 9 || phase == 12) {
+					assert !valid
+					assert pop
+				} else {
+					assert valid
+					assert pop == (phase != 2 && phase != 3)
+
+					if (phase <= 4) {
+						assert data == 0x11
+					} elif (phase == 5) {
+						assert data == 0x22
+					} else {
+						assert data == 0x33
+					}
+				}
+
+				if (phase == 12) {
+					done = true
+				} else {
+					phase++
+				}
+			}
+		}
+	}
+
+	/**
+	 * Requires bounded completion without overflow, duplication or stale clear data.
+	 */
+	@Test
+	fn PreservesHeadAndReservationsAtEachEdge()
+	{
+		Simulation.Wait(20)
+		run = true
+		Simulation.Wait(50)
+		assert done
+	}
+}

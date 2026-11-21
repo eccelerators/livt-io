@@ -24,7 +24,13 @@ component MiiReadBuffer
 	/**
 	 * Borrows the FIFO response and consumer readiness in the supplied read-clock context.
 	 */
-	new(domain: IContext, active: bool, responseValid: bool, response: logic[11], ready: bool)
+	new(
+		domain: IContext,
+		active: in bool,
+		responseValid: in bool,
+		response: in logic[11],
+		ready: in bool
+	)
 	{
 		this.context = domain
 		this.active = active

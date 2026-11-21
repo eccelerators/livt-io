@@ -18,7 +18,7 @@ component MiiClearEndpoint
 	/**
 	 * Binds the local clock/reset context and borrows the remote clear acknowledgement.
 	 */
-	new(domain: IContext, remoteAcknowledged: bool)
+	new(domain: IContext, remoteAcknowledged: in bool)
 	{
 		this.context = domain
 		this.remoteAcknowledged = remoteAcknowledged
