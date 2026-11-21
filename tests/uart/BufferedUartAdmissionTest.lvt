@@ -1,0 +1,61 @@
+namespace Livt.IO.Tests
+
+using Livt.IO
+
+/**
+ * Checks single-slot transmit admission independently of physical launch.
+ */
+@Test
+@Context(ClockFrequency = 100MHz)
+component BufferedUartAdmissionTest
+{
+	// Loopback is held idle until the queued payload is ready to launch.
+	line: logic
+	permission: bool
+	uart: BufferedUart<2, 1, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>
+
+	/**
+	 * Creates a one-byte transmit queue with launch initially disabled.
+	 */
+	new()
+	{
+		uart = new BufferedUart<2, 1, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(
+			line,
+			line,
+			permission
+		)
+	}
+
+	/**
+	 * Accepts once, rejects when full, clears and delivers only the replacement.
+	 */
+	@Test
+	fn SeparatesAdmissionFromLaunchAndCompletion()
+	{
+		assert uart.GetTransmitSpace() == 1
+		assert uart.TryTransmit(0x11)
+		assert uart.GetTransmitSpace() == 0
+		assert !uart.TryTransmit(0x22)
+		assert uart.GetTransmitSpace() == 0
+		assert !uart.IsTransmitting()
+		assert uart.HasPendingTransmit()
+		assert !uart.IsTransmitIdle()
+
+		uart.ClearTransmitBuffer()
+		assert uart.GetTransmitSpace() == 1
+		assert uart.IsTransmitIdle()
+		assert uart.TryTransmit(0x33)
+		permission = true
+		Simulation.Wait(1200)
+
+		var received: byte
+		assert uart.TryReceive(received)
+		assert received == 0x33
+		assert !uart.TryReceive(received)
+		assert received == 0x00
+		assert uart.GetTransmitSpace() == 1
+		assert uart.IsTransmitIdle()
+		assert uart.GetFrameErrorCount() == 0
+		assert uart.GetReceiveOverflowCount() == 0
+	}
+}

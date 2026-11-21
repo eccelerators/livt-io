@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.8.2
+
+### Changed
+
+- Use `Livt.Collections 1.4.3` to align buffered UART FIFO requests, acceptance
+  and payload capture at the transfer edge.
+- Clarify that transmit admission is independent of launch permission and
+  physical frame completion.
+
+### Added
+
+- Single-slot transmit coverage for first-byte acceptance, full-queue rejection,
+  clearing queued data and receiving only the subsequently accepted payload.
+
+### Compatibility
+
+- Existing UART constructors, scheduled methods, capacity parameters and frame
+  settings remain unchanged.
+
 ## 1.8.1
 
 ### Added
