@@ -21,7 +21,10 @@ component ConcurrentUartTest
 	 */
 	new()
 	{
-		this.uart = new BufferedUart<3, 3, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(wire, wire)
+		uart = new BufferedUart<3, 3, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(
+			wire,
+			wire
+		)
 	}
 
 	/**
@@ -34,7 +37,7 @@ component ConcurrentUartTest
 				var accepted = false
 
 				while (!accepted) {
-					accepted = this.uart.TryTransmit((index + 1) as byte)
+					accepted = uart.TryTransmit((index + 1) as byte)
 				}
 			}
 
@@ -57,7 +60,7 @@ component ConcurrentUartTest
 				var accepted = false
 
 				while (!accepted) {
-					accepted = this.uart.TryTransmit((index + 129) as byte)
+					accepted = uart.TryTransmit((index + 129) as byte)
 				}
 			}
 
@@ -81,7 +84,7 @@ component ConcurrentUartTest
 
 			while (first + second < 16) {
 				var value: byte = 0xFF
-				var accepted = this.uart.TryReceive(value)
+				var accepted = uart.TryReceive(value)
 
 				if (accepted) {
 					if (value < 0x80) {
@@ -117,9 +120,9 @@ component ConcurrentUartTest
 		assert firstDone == true
 		assert secondDone == true
 		assert consumerDone == true
-		assert this.uart.GetReceiveCount() == 0
-		assert this.uart.GetTransmitSpace() == 3
-		assert this.uart.GetReceiveOverflowCount() == 0
-		assert this.uart.IsTransmitIdle() == true
+		assert uart.GetReceiveCount() == 0
+		assert uart.GetTransmitSpace() == 3
+		assert uart.GetReceiveOverflowCount() == 0
+		assert uart.IsTransmitIdle() == true
 	}
 }

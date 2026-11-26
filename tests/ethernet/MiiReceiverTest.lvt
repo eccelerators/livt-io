@@ -28,7 +28,13 @@ component MiiReceiverTest
 	 */
 	new()
 	{
-		this.receiver = new MiiReceiver(this.context, 0b0101, valid, error, ready)
+		receiver = new MiiReceiver(
+			context,
+			0b0101,
+			valid,
+			error,
+			ready
+		)
 	}
 
 	/**
@@ -42,16 +48,16 @@ component MiiReceiverTest
 			length = 7
 		}
 
-		this.valid = 0b0
-		this.error = 0b0
-		this.ready = !(frame == 3 && position == 3)
+		valid = 0b0
+		error = 0b0
+		ready = !(frame == 3 && position == 3)
 
 		if (run && frame < 4 && position < length as uint) {
-			this.valid = 0b1
+			valid = 0b1
 		}
 
 		if (frame == 2 && position == 3) {
-			this.error = 0b1
+			error = 0b1
 		}
 	}
 
@@ -63,23 +69,23 @@ component MiiReceiverTest
 		state {
 			if (run && frame < 4) {
 				if (position == 15) {
-					this.position = 0
-					this.frame++
+					position = 0
+					frame++
 				} else {
-				this.position++
+					position++
 				}
 			}
 
 			if (receiver.valid && ready) {
 				if ((receiver.data & 0x200) != 0) {
-					this.ends++
+					ends++
 
 					if ((receiver.data & 0x400) != 0) {
-						this.badEnds++
+						badEnds++
 					}
 				} elif (frame == 0) {
 					assert (receiver.data & 0xFF) == 0x55
-					this.goodBytes++
+					goodBytes++
 				}
 			}
 		}
@@ -91,7 +97,7 @@ component MiiReceiverTest
 	@Test
 	fn TerminatesOddErrorAndOverflowFrames()
 	{
-		this.run = true
+		run = true
 
 		for (var tick = 0; tick < 300; tick++) {
 			state {}

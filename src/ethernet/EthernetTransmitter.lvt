@@ -19,15 +19,24 @@ enum EthernetTxState
 component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 {
 	static assert CAPACITY >= 60 && CAPACITY <= 1514, "Ethernet capacity must be 60..1514"
+
+	// Borrowed media datapath and physical link status.
 	media: IEthernetMedia
 	link: IEthernetLinkStatus
+
+	// Capacity-derived RAM address and frame length widths.
 	const ADDRESS_BITS: int = Bits.RequiredFor(CAPACITY - 1)
+
 	// Length/index include CAPACITY itself, unlike a RAM address.
 	const LENGTH_BITS: int = Bits.RequiredFor(CAPACITY)
+
+	// Owned frame RAM and its pending write command.
 	ram: SynchronousRam<byte, logic[ADDRESS_BITS], CAPACITY, MemoryStyle.Block>
 	writePending: bool
 	writeAddress: logic[ADDRESS_BITS]
 	writeByte: byte
+
+	// Frame lifecycle, serialization, checksum and terminal result.
 	phase: EthernetTxState
 	length: logic[LENGTH_BITS]
 	filled: logic[LENGTH_BITS]
@@ -48,14 +57,22 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 	completed: bool
 	result: EthernetResult
 
+	/**
+	 * Borrows media and link status and owns a frame RAM. Requires a 50 MHz context.
+	 * The frame slot starts free; one scheduled caller owns its lifecycle.
+	 */
 	new(media: flip IEthernetMedia, link: IEthernetLinkStatus)
 	{
-		assert this.context.ticksPerSecond == 50000000, "Ethernet requires a 50 MHz context"
-		this.ram = new SynchronousRam<byte, logic[ADDRESS_BITS], CAPACITY, MemoryStyle.Block>()
+		assert context.ticksPerSecond == 50000000, "Ethernet requires a 50 MHz context"
+		ram = new SynchronousRam<byte, logic[ADDRESS_BITS], CAPACITY, MemoryStyle.Block>()
 		this.media = media
 		this.link = link
 	}
 
+	/**
+	 * Submits one serialized mailbox operation and waits for its result.
+	 * Completion here describes the command, not necessarily transmission on the wire.
+	 */
 	fn Execute(operation: int, value: int) EthernetResult
 	{
 		state {
@@ -63,25 +80,85 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 			argument = value
 			request = !request
 		}
-		while (request != completed) { state {} }
+
+		while (request != completed) {
+			state {}
+		}
+
 		return result
 	}
 
-	override fn GetTransmitCapacity() int { return CAPACITY }
-	override fn TryBegin(length: int) EthernetResult { return Execute(1, length) }
-	override fn TryAppend(value: byte) EthernetResult { return Execute(2, value as int) }
-	override fn TryCommit() EthernetResult { return Execute(3, 0) }
-	override fn TryDiscard() EthernetResult { return Execute(4, 0) }
-	override fn TryAcknowledgeCompletion() EthernetResult { return Execute(5, 0) }
+	/**
+	 * Returns the maximum frame byte count accepted by this instance, excluding FCS.
+	 */
+	override fn GetTransmitCapacity() int
+	{
+		return CAPACITY
+	}
 
+	/**
+	 * Requests the free frame slot for the declared length.
+	 * Returns the mailbox result; success reserves storage, not wire completion.
+	 */
+	override fn TryBegin(length: int) EthernetResult
+	{
+		return Execute(1, length)
+	}
+
+	/**
+	 * Appends one byte to the reserved frame and returns the command result.
+	 * A successful append copies the byte; it does not transmit the frame.
+	 */
+	override fn TryAppend(value: byte) EthernetResult
+	{
+		return Execute(2, value as int)
+	}
+
+	/**
+	 * Requests transmission of the completed frame.
+	 * Accepted confirms the request; inspect completion separately for the wire outcome.
+	 */
+	override fn TryCommit() EthernetResult
+	{
+		return Execute(3, 0)
+	}
+
+	/**
+	 * Requests release of the frame under construction and waits for the command result.
+	 */
+	override fn TryDiscard() EthernetResult
+	{
+		return Execute(4, 0)
+	}
+
+	/**
+	 * Acknowledges a terminal transmission result so the frame slot can be reused.
+	 */
+	override fn TryAcknowledgeCompletion() EthernetResult
+	{
+		return Execute(5, 0)
+	}
+
+	/**
+	 * Returns NotReady with outcome None until a terminal result is available.
+	 * Success copies the outcome without acknowledging it or releasing the slot.
+	 */
 	override fn TryGetCompletion(outcome: out EthernetTransmitOutcome) EthernetResult
 	{
 		outcome = EthernetTransmitOutcome.None
-		if (phase != EthernetTxState.Complete) { return EthernetResult.NotReady }
+
+		if (phase != EthernetTxState.Complete) {
+			return EthernetResult.NotReady
+		}
+
 		outcome = this.outcome
 		return EthernetResult.Success
 	}
 
+	/**
+	 * Drives the current preamble, payload or FCS byte through combinational media signals.
+	 * Link readiness, speed and inter-frame spacing gate transmission.
+	 */
 	process Wire[]()
 	{
 		media.txValid = false
@@ -89,15 +166,22 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 		media.txLast = false
 		media.txData = 0
 		media.txAbort = phase == EthernetTxState.Aborting
+
 		if (link.ready && link.speed == frameSpeed && gap == 0) {
 			if (phase == EthernetTxState.Preamble) {
 				media.txValid = true
 				media.txFirst = index == 0
 				media.txData = 0x55
-				if (index == 7) { media.txData = 0xD5 }
+
+				if (index == 7) {
+					media.txData = 0xD5
+				}
 			} elif (phase == EthernetTxState.Payload) {
 				media.txValid = true
-				if (index < length) { media.txData = ram.readData }
+
+				if (index < length) {
+					media.txData = ram.readData
+				}
 			} elif (phase == EthernetTxState.Fcs) {
 				media.txValid = true
 				media.txData = (fcs & 0xFF) as byte
@@ -106,41 +190,64 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 		}
 	}
 
+	/**
+	 * Owns frame lifecycle, command acceptance and RAM sequencing on each clock edge.
+	 * Tracks link failures and retains the terminal outcome until acknowledged.
+	 */
 	process Tick()
 	{
-		state Run {
+		state {
 			writePending = false
 			var typeSupported = EthernetCrc.SupportedType(typeHigh, typeLow)
-			if (gap > 0) { gap-- }
+
+			if (gap > 0) {
+				gap--
+			}
+
 			var transmitting = phase == EthernetTxState.Preamble || phase == EthernetTxState.Payload
 				|| phase == EthernetTxState.Fcs || phase == EthernetTxState.Drain
+
 			if (transmitting && (!link.ready || link.speed != frameSpeed || media.txFault)) {
 				outcome = EthernetTransmitOutcome.DeviceFailure
-				if (!link.ready || link.speed != frameSpeed) { outcome = EthernetTransmitOutcome.LinkLost }
+
+				if (!link.ready || link.speed != frameSpeed) {
+					outcome = EthernetTransmitOutcome.LinkLost
+				}
+
 				phase = EthernetTxState.Aborting
 				abortTicks = 0
 			} elif (phase == EthernetTxState.Aborting) {
 				// Hold abort across two complete edges; adapter is then quiescent even if idle.
 				abortTicks++
+
 				if (abortTicks >= 2) {
 					phase = EthernetTxState.Complete
 					gap = 48
-					if (frameSpeed == EthernetSpeed.Mbps10) { gap = 480 }
+
+					if (frameSpeed == EthernetSpeed.Mbps10) {
+						gap = 480
+					}
 				}
 			} elif (phase == EthernetTxState.Drain && media.txDone) {
 				outcome = EthernetTransmitOutcome.Sent
 				phase = EthernetTxState.Complete
 				gap = 48
-				if (frameSpeed == EthernetSpeed.Mbps10) { gap = 480 }
+
+				if (frameSpeed == EthernetSpeed.Mbps10) {
+					gap = 480
+				}
 			} elif (media.txValid && media.txReady) {
 				if (phase == EthernetTxState.Preamble) {
 					if (index == 7) {
 						index = 0
 						phase = EthernetTxState.Payload
-					} else { index++ }
+					} else {
+						index++
+					}
 				} elif (phase == EthernetTxState.Payload) {
 					crc = EthernetCrc.Update(crc, media.txData)
 					index++
+
 					if (index >= length && index >= 60) {
 						fcs = ~crc
 						index = 0
@@ -148,17 +255,26 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 					}
 				} elif (phase == EthernetTxState.Fcs) {
 					fcs = fcs >> 8
-					if (index == 3) { phase = EthernetTxState.Drain } else { index++ }
+
+					if (index == 3) {
+						phase = EthernetTxState.Drain
+					} else {
+						index++
+					}
 				}
 			}
 
 			if (request != completed) {
 				result = EthernetResult.Invalid
+
 				if (command == 1) {
-					if (phase != EthernetTxState.Free) { result = EthernetResult.Busy }
-					elif (!link.ready || link.speed == EthernetSpeed.Unknown) { result = EthernetResult.NotReady }
-					elif (argument < 14 || argument > CAPACITY) { result = EthernetResult.Unsupported }
-					else {
+					if (phase != EthernetTxState.Free) {
+						result = EthernetResult.Busy
+					} elif (!link.ready || link.speed == EthernetSpeed.Unknown) {
+						result = EthernetResult.NotReady
+					} elif (argument < 14 || argument > CAPACITY) {
+						result = EthernetResult.Unsupported
+					} else {
 						length = argument as logic[LENGTH_BITS]
 						filled = 0
 						phase = EthernetTxState.Filling
@@ -168,16 +284,26 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 					writePending = true
 					writeAddress = filled as logic[ADDRESS_BITS]
 					writeByte = argument as byte
-					if (filled == 12) { typeHigh = argument as byte }
-					if (filled == 13) { typeLow = argument as byte }
+
+					if (filled == 12) {
+						typeHigh = argument as byte
+					}
+
+					if (filled == 13) {
+						typeLow = argument as byte
+					}
+
 					filled++
 					result = EthernetResult.Success
 				} elif (command == 3) {
-					if (phase != EthernetTxState.Free && phase != EthernetTxState.Filling) { result = EthernetResult.Busy }
-					elif (phase == EthernetTxState.Filling && filled == length) {
-						if (!typeSupported) { result = EthernetResult.Unsupported }
-						elif (!link.ready || link.speed == EthernetSpeed.Unknown) { result = EthernetResult.NotReady }
-						else {
+					if (phase != EthernetTxState.Free && phase != EthernetTxState.Filling) {
+						result = EthernetResult.Busy
+					} elif (phase == EthernetTxState.Filling && filled == length) {
+						if (!typeSupported) {
+							result = EthernetResult.Unsupported
+						} elif (!link.ready || link.speed == EthernetSpeed.Unknown) {
+							result = EthernetResult.NotReady
+						} else {
 							phase = EthernetTxState.Preamble
 							index = 0
 							crc = 0xFFFFFFFF
@@ -190,31 +316,43 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 					if (phase == EthernetTxState.Filling) {
 						phase = EthernetTxState.Free
 						result = EthernetResult.Success
-					} elif (phase != EthernetTxState.Free) { result = EthernetResult.Busy }
+					} elif (phase != EthernetTxState.Free) {
+						result = EthernetResult.Busy
+					}
 				} elif (command == 5) {
 					result = EthernetResult.NotReady
+
 					if (phase == EthernetTxState.Complete) {
 						phase = EthernetTxState.Free
 						outcome = EthernetTransmitOutcome.None
 						result = EthernetResult.Success
 					}
 				}
+
 				completed = request
 			}
-
-			goto Run
 		}
 	}
 
 	// The read port tracks the next payload byte throughout each four-clock slot.
 	// Filling and wire transmission are exclusive; writes cannot collide with reads.
+
+	/**
+	 * Connects the frame owner's read/write requests to its RAM without extra stages.
+	 */
 	process MemoryCommands[]()
 	{
 		ram.enable = true
 		ram.writeEnable = writePending
 		ram.writeData = writeByte
 		ram.address = 0
-		if (phase == EthernetTxState.Payload && index < length) { ram.address = index as logic[ADDRESS_BITS] }
-		if (writePending) { ram.address = writeAddress }
+
+		if (phase == EthernetTxState.Payload && index < length) {
+			ram.address = index as logic[ADDRESS_BITS]
+		}
+
+		if (writePending) {
+			ram.address = writeAddress
+		}
 	}
 }

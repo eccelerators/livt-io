@@ -188,9 +188,9 @@ component RamTest
 	@Test
 	fn TestConstantsAndValidAddress()
 	{
-		assert (this.ram.ADDRESS_WIDTH == 11)
-		assert (this.ram.CAPACITY == 2048)
-		assert (this.ram.MAX_ADDRESS == 2047)
+		assert (ram.ADDRESS_WIDTH == 11)
+		assert (ram.CAPACITY == 2048)
+		assert (ram.MAX_ADDRESS == 2047)
 		assert (ram.IsValidAddress(0) == true)
 		assert (ram.IsValidAddress(2047) == true)
 		assert (ram.IsValidAddress(-1) == false)

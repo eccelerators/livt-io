@@ -5,7 +5,12 @@ namespace Livt.IO
  * Cells survive reset; unwritten contents are unspecified. Use SynchronousRam
  * directly when a one-command-per-clock datapath is needed.
  */
-component Ram<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : IRam<T>
+component Ram<
+	T,
+	CAPACITY: int = 64,
+	STYLE: MemoryStyle = MemoryStyle.Auto
+> :
+	IRam<T>
 {
 	// Element geometry; capacity counts T values rather than bytes.
 	public const ADDRESS_WIDTH: int = Bits.RequiredFor(CAPACITY - 1)
@@ -22,8 +27,10 @@ component Ram<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : IR
 	 */
 	new()
 	{
-		this.storage = new SynchronousRam<T, logic[ADDRESS_WIDTH], CAPACITY, STYLE>()
-		this.access = new RamAccess<T, logic[ADDRESS_WIDTH], CAPACITY, SynchronousRam<T, logic[ADDRESS_WIDTH], CAPACITY, STYLE>>(this.storage)
+		storage = new SynchronousRam<T, logic[ADDRESS_WIDTH], CAPACITY, STYLE>()
+		access = new RamAccess<T, logic[ADDRESS_WIDTH], CAPACITY, SynchronousRam<T, logic[ADDRESS_WIDTH], CAPACITY, STYLE>>(
+			storage
+		)
 	}
 
 	/**
@@ -31,7 +38,7 @@ component Ram<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : IR
 	 */
 	override fn Read(address: int) T
 	{
-		return this.access.Read(address)
+		return access.Read(address)
 	}
 
 	/**
@@ -39,7 +46,7 @@ component Ram<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : IR
 	 */
 	override fn Write(address: int, value: T)
 	{
-		this.access.Write(address, value)
+		access.Write(address, value)
 	}
 
 	/**
@@ -47,6 +54,6 @@ component Ram<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : IR
 	 */
 	override fn IsValidAddress(address: int) bool
 	{
-		return this.access.IsValidAddress(address)
+		return access.IsValidAddress(address)
 	}
 }

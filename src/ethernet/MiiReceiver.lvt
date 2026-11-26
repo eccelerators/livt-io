@@ -46,7 +46,7 @@ component MiiReceiver
 		ready: in bool
 	)
 	{
-		this.context = domain
+		context = domain
 		this.rxData = rxData
 		this.rxValid = rxValid
 		this.rxError = rxError
@@ -58,7 +58,7 @@ component MiiReceiver
 	 */
 	process Ports[]()
 	{
-		this.valid = ending || (rxValid == 0b1 && half && !bad)
+		valid = ending || (rxValid == 0b1 && half && !bad)
 		var token = ((rxData as logic[11]) << 4) | (low as logic[11])
 
 		if (first) {
@@ -73,7 +73,7 @@ component MiiReceiver
 			token = token | FRAME_ERROR
 		}
 
-		this.data = token
+		data = token
 	}
 
 	/**
@@ -84,35 +84,35 @@ component MiiReceiver
 		state {
 			if (ending) {
 				if (ready) {
-					this.ending = false
-					this.active = false
-					this.first = true
-					this.half = false
-					this.bad = rxValid == 0b1
+					ending = false
+					active = false
+					first = true
+					half = false
+					bad = rxValid == 0b1
 				}
 			} elif (rxValid == 0b1) {
-				this.active = true
+				active = true
 
 				if (rxError == 0b1) {
-					this.bad = true
+					bad = true
 				}
 
 				if (half) {
 					if (!ready) {
-						this.bad = true
+						bad = true
 					}
 
-					this.first = false
+					first = false
 				} else {
-					this.low = rxData
+					low = rxData
 				}
 
-				this.half = !half
+				half = !half
 			} elif (active) {
-				this.bad = bad || half
-				this.ending = true
+				bad = bad || half
+				ending = true
 			} else {
-				this.bad = false
+				bad = false
 			}
 		}
 	}

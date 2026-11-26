@@ -1,17 +1,17 @@
 [project]
 name = "Livt.IO"
-version = "1.8.3"
-description = "Memory, UART, I2C, SPI, and Ethernet input/output components for Livt hardware designs."
+version = "1.9.0"
+description = "Memory, UART, I2C, SPI, Ethernet, and clock-domain crossing components for Livt hardware designs."
 authors = ["Denis Vasilík"]
 repository = "https://github.com/eccelerators/livt-io"
 homepage = "https://github.com/eccelerators/livt-io"
-keywords = ["fpga", "io", "memory", "uart", "i2c", "spi", "ethernet"]
+keywords = ["fpga", "io", "memory", "uart", "i2c", "spi", "ethernet", "cdc"]
 license = "MIT"
 path = "src"
 outdir = "out"
 
 [publish]
-files = ["README.md", "CHANGELOG.md", "LICENSE"]
+files = ["README.md", "CHANGELOG.md", "LICENSE", "docs/cdc-examples.md", "docs/cdc-contracts.md", "docs/custom-cdc.md"]
 
 [project.organization]
 name = "Eccelerators GmbH"
@@ -20,6 +20,7 @@ website = "https://eccelerators.com"
 [tests]
 path = "tests"
 components = [
+    "CdcTransferTest",
     "Rtl8211PhyTest",
     "Dp83848PhyTest",
     "Mii100Test",
@@ -84,4 +85,4 @@ warnings = ["all"]
 warnings = ["all"]
 
 [dependencies]
-Livt.Collections = "1.4.4"
+Livt.Collections = "1.4.5"

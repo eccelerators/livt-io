@@ -32,8 +32,7 @@ component SPITransactions : ISPITransactions
 		assert accepted, "SPI selection requires an idle, deselected bus"
 
 		while (master.IsBusy()) {
-			state {
-			}
+			state {}
 		}
 	}
 
@@ -46,8 +45,7 @@ component SPITransactions : ISPITransactions
 		assert accepted, "SPI transfer requires an idle, selected bus"
 
 		while (master.IsBusy()) {
-			state {
-			}
+			state {}
 		}
 
 		return master.GetReceivedByte()
@@ -62,8 +60,7 @@ component SPITransactions : ISPITransactions
 		assert accepted, "SPI deselection requires an idle, selected bus"
 
 		while (master.IsBusy()) {
-			state {
-			}
+			state {}
 		}
 	}
 }

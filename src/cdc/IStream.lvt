@@ -1,0 +1,15 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for ordered data beats with backpressure, such as sample or packet streams.
+ * Local ready/valid endpoint; StreamSynchronizer supplies a buffered clock crossing.
+ * The interface alone does not synchronize valid, ready or payload data.
+ */
+@Stream
+interface IStream<T>
+{
+	// Transfer occurs on valid && ready; the producer holds data while stalled.
+	valid: out logic
+	ready: in logic
+	data: out T
+}

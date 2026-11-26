@@ -20,7 +20,7 @@ component MiiClearEndpoint
 	 */
 	new(domain: IContext, remoteAcknowledged: in bool)
 	{
-		this.context = domain
+		context = domain
 		this.remoteAcknowledged = remoteAcknowledged
 	}
 
@@ -29,8 +29,8 @@ component MiiClearEndpoint
 	 */
 	process Ports[]()
 	{
-		this.clear = phase == 0
-		this.active = phase == 2 && context.rst == 0b0
+		clear = phase == 0
+		active = phase == 2 && context.rst == 0b0
 	}
 
 	/**
@@ -41,14 +41,14 @@ component MiiClearEndpoint
 		state {
 			// Read the previous synchronized level before advancing the two stages.
 			if (phase == 0 && acknowledgeSync) {
-				this.phase = 1
+				phase = 1
 			} elif (phase == 1 && !acknowledgeSync) {
-				this.phase = 2
+				phase = 2
 			}
 
 			var previous = acknowledgeMeta
-			this.acknowledgeMeta = remoteAcknowledged
-			this.acknowledgeSync = previous
+			acknowledgeMeta = remoteAcknowledged
+			acknowledgeSync = previous
 		}
 	}
 }

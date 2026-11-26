@@ -1,0 +1,15 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for one-at-a-time coherent transfers whose producer can wait for completion.
+ * Four-phase transfer: request high, acknowledge high, request low, acknowledge low.
+ * This interface describes the contract; HandshakeSynchronizer supplies the crossing.
+ */
+@Handshake
+interface IHandshake<T>
+{
+	// Producer holds request and payload until the consumer acknowledges.
+	request: out logic
+	acknowledge: in logic
+	data: out T
+}

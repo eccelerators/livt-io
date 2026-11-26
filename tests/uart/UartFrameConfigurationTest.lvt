@@ -28,12 +28,16 @@ component UartFrameConfigurationTest
 	 */
 	new()
 	{
-		this.rx = 0b1
-		this.fiveNoneTwo = new LoopbackUart<64, 64, UartDataBits.Five, UartParity.None, UartStopBits.Two, 1MHz>()
-		this.sevenEvenOne = new LoopbackUart<64, 64, UartDataBits.Seven, UartParity.Even, UartStopBits.One, 1MHz>()
-		this.eightOddTwo = new LoopbackUart<64, 64, UartDataBits.Eight, UartParity.Odd, UartStopBits.Two, 1MHz>()
-		this.receiver = new UartReceiver<UartDataBits.Seven, UartParity.Even, UartStopBits.One, 100000Hz>(
-			this.rx, this.rxValid, this.rxData, this.rxError)
+		rx = 0b1
+		fiveNoneTwo = new LoopbackUart<64, 64, UartDataBits.Five, UartParity.None, UartStopBits.Two, 1MHz>()
+		sevenEvenOne = new LoopbackUart<64, 64, UartDataBits.Seven, UartParity.Even, UartStopBits.One, 1MHz>()
+		eightOddTwo = new LoopbackUart<64, 64, UartDataBits.Eight, UartParity.Odd, UartStopBits.Two, 1MHz>()
+		receiver = new UartReceiver<UartDataBits.Seven, UartParity.Even, UartStopBits.One, 100000Hz>(
+			rx,
+			rxValid,
+			rxData,
+			rxError
+		)
 	}
 
 	/**
@@ -42,11 +46,11 @@ component UartFrameConfigurationTest
 	@Test
 	fn TestFiveDataBitsNoParityTwoStops()
 	{
-		assert this.fiveNoneTwo.TryTransmit(0xFF) == true
+		assert fiveNoneTwo.TryTransmit(0xFF) == true
 		Simulation.Wait(TICKS_PER_BIT * 12)
 
 		var received: byte
-		assert this.fiveNoneTwo.TryReceive(received) == true
+		assert fiveNoneTwo.TryReceive(received) == true
 		assert received == 0x1F
 	}
 
@@ -56,11 +60,11 @@ component UartFrameConfigurationTest
 	@Test
 	fn TestSevenDataBitsEvenParityOneStop()
 	{
-		assert this.sevenEvenOne.TryTransmit(0xD5) == true
+		assert sevenEvenOne.TryTransmit(0xD5) == true
 		Simulation.Wait(TICKS_PER_BIT * 14)
 
 		var received: byte
-		assert this.sevenEvenOne.TryReceive(received) == true
+		assert sevenEvenOne.TryReceive(received) == true
 		assert received == 0x55
 	}
 
@@ -70,11 +74,11 @@ component UartFrameConfigurationTest
 	@Test
 	fn TestEightDataBitsOddParityTwoStops()
 	{
-		assert this.eightOddTwo.TryTransmit(0xA6) == true
+		assert eightOddTwo.TryTransmit(0xA6) == true
 		Simulation.Wait(TICKS_PER_BIT * 16)
 
 		var received: byte
-		assert this.eightOddTwo.TryReceive(received) == true
+		assert eightOddTwo.TryReceive(received) == true
 		assert received == 0xA6
 	}
 
@@ -84,41 +88,41 @@ component UartFrameConfigurationTest
 	@Test
 	fn TestWrongParityRaisesFrameError()
 	{
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT * 2)
 
-		this.rx = 0b0 // Start bit
+		rx = 0b0 // Start bit
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
 
 		// 0x55 in seven bits, least-significant bit first: 1,0,1,0,1,0,1.
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
-		this.rx = 0b0
+		rx = 0b0
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
-		this.rx = 0b0
+		rx = 0b0
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
-		this.rx = 0b0
+		rx = 0b0
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
 
 		var errorSeen = 0b0
 		var validSeen = 0b0
 
 		// The wrong parity bit is high; leaving the line high also supplies the stop bit.
-		this.rx = 0b1 // Four data ones require an even-parity zero.
+		rx = 0b1 // Four data ones require an even-parity zero.
 
 		state {
 			for (var index = 0; index < RECEIVER_TICKS_PER_BIT * 2; index++) {
-				if (this.rxError == 0b1) {
+				if (rxError == 0b1) {
 					errorSeen = 0b1
 				}
 
-				if (this.rxValid == 0b1) {
+				if (rxValid == 0b1) {
 					validSeen = 0b1
 				}
 			}

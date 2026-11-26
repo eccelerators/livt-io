@@ -1,0 +1,11 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Selects the asserted level of an external reset input.
+ * The conditioned reset output remains active-high in either case.
+ */
+enum ResetPolarity
+{
+	ActiveHigh
+	ActiveLow
+}

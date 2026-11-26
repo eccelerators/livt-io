@@ -7,13 +7,19 @@ namespace Livt.IO
  */
 public interface IEthernetTransmitter
 {
-	/** Returns configured storage capacity, excluding generated padding and FCS. */
+	/**
+	 * Returns configured storage capacity, excluding generated padding and FCS.
+	 */
 	fn GetTransmitCapacity() int
 
-	/** Reserves an empty fill slot for length bytes; Success grants fill ownership. */
+	/**
+	 * Reserves an empty fill slot for length bytes; Success grants fill ownership.
+	 */
 	fn TryBegin(length: int) EthernetResult
 
-	/** Success appends one byte; Invalid means no fill or declared length reached. */
+	/**
+	 * Success appends one byte; Invalid means no fill or declared length reached.
+	 */
 	fn TryAppend(value: byte) EthernetResult
 
 	/**
@@ -22,7 +28,9 @@ public interface IEthernetTransmitter
 	 */
 	fn TryCommit() EthernetResult
 
-	/** Success discards an uncommitted fill; committed transmissions cannot cancel. */
+	/**
+	 * Success discards an uncommitted fill; committed transmissions cannot cancel.
+	 */
 	fn TryDiscard() EthernetResult
 
 	/**
@@ -31,6 +39,8 @@ public interface IEthernetTransmitter
 	 */
 	fn TryGetCompletion(outcome: out EthernetTransmitOutcome) EthernetResult
 
-	/** Success clears a terminal result; NotReady means no result is pending. */
+	/**
+	 * Success clears a terminal result; NotReady means no result is pending.
+	 */
 	fn TryAcknowledgeCompletion() EthernetResult
 }

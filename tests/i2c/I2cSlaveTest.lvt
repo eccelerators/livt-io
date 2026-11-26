@@ -18,8 +18,8 @@ component I2CSlaveTestBus : I2CBus
 	 */
 	new()
 	{
-		this.observed_scl = 0b1
-		this.observed_sda = 0b1
+		observed_scl = 0b1
+		observed_sda = 0b1
 	}
 
 	/**
@@ -28,8 +28,8 @@ component I2CSlaveTestBus : I2CBus
 	process ApplyObservedLines()
 	{
 		state {
-			this.scl = this.observed_scl
-			this.sda = this.observed_sda
+			scl = observed_scl
+			sda = observed_sda
 		}
 	}
 
@@ -39,8 +39,8 @@ component I2CSlaveTestBus : I2CBus
 	public fn SetObservedLines(sclValue: logic, sdaValue: logic)
 	{
 		state {
-			this.observed_scl = sclValue
-			this.observed_sda = sdaValue
+			observed_scl = sclValue
+			observed_sda = sdaValue
 		}
 	}
 
@@ -49,7 +49,7 @@ component I2CSlaveTestBus : I2CBus
 	 */
 	public fn ReadSdaDriveLow() logic
 	{
-		return this.sda_drive_low
+		return sda_drive_low
 	}
 }
 
@@ -70,8 +70,8 @@ component I2CSlaveTest
 	 */
 	new()
 	{
-		this.bus = new I2CSlaveTestBus()
-		this.slave = new I2CSlave(this.bus, 0x42)
+		bus = new I2CSlaveTestBus()
+		slave = new I2CSlave(bus, 0x42)
 	}
 
 	/**
@@ -79,7 +79,7 @@ component I2CSlaveTest
 	 */
 	fn DriveLines(sclValue: logic, sdaValue: logic)
 	{
-		this.bus.SetObservedLines(sclValue, sdaValue)
+		bus.SetObservedLines(sclValue, sdaValue)
 		Simulation.Wait(40)
 	}
 
@@ -88,9 +88,9 @@ component I2CSlaveTest
 	 */
 	fn SendStart()
 	{
-		this.DriveLines(0b1, 0b1)
-		this.DriveLines(0b1, 0b0)
-		this.DriveLines(0b0, 0b0)
+		DriveLines(0b1, 0b1)
+		DriveLines(0b1, 0b0)
+		DriveLines(0b0, 0b0)
 	}
 
 	/**
@@ -98,9 +98,9 @@ component I2CSlaveTest
 	 */
 	fn SendStop()
 	{
-		this.DriveLines(0b0, 0b0)
-		this.DriveLines(0b1, 0b0)
-		this.DriveLines(0b1, 0b1)
+		DriveLines(0b0, 0b0)
+		DriveLines(0b1, 0b0)
+		DriveLines(0b1, 0b1)
 	}
 
 	/**
@@ -108,9 +108,9 @@ component I2CSlaveTest
 	 */
 	fn ClockBit(value: logic)
 	{
-		this.DriveLines(0b0, value)
-		this.DriveLines(0b1, value)
-		this.DriveLines(0b0, value)
+		DriveLines(0b0, value)
+		DriveLines(0b1, value)
+		DriveLines(0b0, value)
 	}
 
 	/**
@@ -125,9 +125,9 @@ component I2CSlaveTest
 			var bitValue: int = (byteValue >> shiftAmount) & 1
 
 			if (bitValue == 0) {
-				this.ClockBit(0b0)
+				ClockBit(0b0)
 			} else {
-				this.ClockBit(0b1)
+				ClockBit(0b1)
 			}
 		}
 	}
@@ -137,9 +137,9 @@ component I2CSlaveTest
 	 */
 	fn ClockSlaveAck()
 	{
-		this.DriveLines(0b0, 0b1)
-		this.DriveLines(0b1, 0b1)
-		this.DriveLines(0b0, 0b1)
+		DriveLines(0b0, 0b1)
+		DriveLines(0b1, 0b1)
+		DriveLines(0b0, 0b1)
 	}
 
 	/**
@@ -148,13 +148,13 @@ component I2CSlaveTest
 	fn ClockMasterAck(ack: bool)
 	{
 		if (ack) {
-			this.DriveLines(0b0, 0b0)
-			this.DriveLines(0b1, 0b0)
-			this.DriveLines(0b0, 0b0)
+			DriveLines(0b0, 0b0)
+			DriveLines(0b1, 0b0)
+			DriveLines(0b0, 0b0)
 		} else {
-			this.DriveLines(0b0, 0b1)
-			this.DriveLines(0b1, 0b1)
-			this.DriveLines(0b0, 0b1)
+			DriveLines(0b0, 0b1)
+			DriveLines(0b1, 0b1)
+			DriveLines(0b0, 0b1)
 		}
 	}
 
@@ -165,7 +165,7 @@ component I2CSlaveTest
 	fn ClockReadByte()
 	{
 		for (var i = 0; i < 8; i++) {
-			this.ClockBit(0b1)
+			ClockBit(0b1)
 		}
 	}
 
@@ -174,11 +174,11 @@ component I2CSlaveTest
 	 */
 	fn ClearEvents()
 	{
-		this.slave.ClearAddressMatch()
-		this.slave.ClearReceivedByte()
-		this.slave.ClearReadRequested()
-		this.slave.ClearStopDetected()
-		this.slave.ClearTransmittedByte()
+		slave.ClearAddressMatch()
+		slave.ClearReceivedByte()
+		slave.ClearReadRequested()
+		slave.ClearStopDetected()
+		slave.ClearTransmittedByte()
 	}
 
 	/**
@@ -187,14 +187,14 @@ component I2CSlaveTest
 	@Test
 	fn TestInitialEventState()
 	{
-		this.ClearEvents()
+		ClearEvents()
 
-		assert this.slave.HasReceivedByte() == false
-		assert this.slave.GetReceivedByte() == 0x00
-		assert this.slave.IsReadRequested() == false
-		assert this.slave.HasAddressMatch() == false
-		assert this.slave.HasStopDetected() == false
-		assert this.slave.HasTransmittedByte() == false
+		assert slave.HasReceivedByte() == false
+		assert slave.GetReceivedByte() == 0x00
+		assert slave.IsReadRequested() == false
+		assert slave.HasAddressMatch() == false
+		assert slave.HasStopDetected() == false
+		assert slave.HasTransmittedByte() == false
 	}
 
 	/**
@@ -203,21 +203,21 @@ component I2CSlaveTest
 	@Test
 	fn TestAddressMatchWriteDirection()
 	{
-		this.ClearEvents()
-		this.SendStart()
-		this.SendByte(0x84)
+		ClearEvents()
+		SendStart()
+		SendByte(0x84)
 		Simulation.Wait(80)
 
-		assert this.slave.HasAddressMatch() == true
-		assert this.slave.WasWriteAddressed() == true
-		assert this.slave.WasReadAddressed() == false
-		assert this.bus.ReadSdaDriveLow() == 0b1
+		assert slave.HasAddressMatch() == true
+		assert slave.WasWriteAddressed() == true
+		assert slave.WasReadAddressed() == false
+		assert bus.ReadSdaDriveLow() == 0b1
 
-		this.slave.ClearAddressMatch()
-		assert this.slave.HasAddressMatch() == false
+		slave.ClearAddressMatch()
+		assert slave.HasAddressMatch() == false
 
-		this.ClockSlaveAck()
-		this.SendStop()
+		ClockSlaveAck()
+		SendStop()
 	}
 
 	/**
@@ -226,19 +226,19 @@ component I2CSlaveTest
 	@Test
 	fn TestAddressMatchReadDirection()
 	{
-		this.ClearEvents()
-		this.SendStart()
-		this.SendByte(0x85)
+		ClearEvents()
+		SendStart()
+		SendByte(0x85)
 		Simulation.Wait(80)
 
-		assert this.slave.HasAddressMatch() == true
-		assert this.slave.WasReadAddressed() == true
-		assert this.slave.WasWriteAddressed() == false
-		assert this.slave.IsReadRequested() == true
+		assert slave.HasAddressMatch() == true
+		assert slave.WasReadAddressed() == true
+		assert slave.WasWriteAddressed() == false
+		assert slave.IsReadRequested() == true
 
-		this.ClockSlaveAck()
-		this.ClockReadByte()
-		this.ClockMasterAck(false)
+		ClockSlaveAck()
+		ClockReadByte()
+		ClockMasterAck(false)
 	}
 
 	/**
@@ -247,15 +247,15 @@ component I2CSlaveTest
 	@Test
 	fn TestAddressMissDoesNotAck()
 	{
-		this.ClearEvents()
-		this.SendStart()
-		this.SendByte(0x86)
+		ClearEvents()
+		SendStart()
+		SendByte(0x86)
 		Simulation.Wait(80)
 
-		assert this.slave.HasAddressMatch() == false
-		assert this.bus.ReadSdaDriveLow() == 0b0
+		assert slave.HasAddressMatch() == false
+		assert bus.ReadSdaDriveLow() == 0b0
 
-		this.SendStop()
+		SendStop()
 	}
 
 	/**
@@ -264,21 +264,21 @@ component I2CSlaveTest
 	@Test
 	fn TestWriteReceiveByte()
 	{
-		this.ClearEvents()
-		this.SendStart()
-		this.SendByte(0x84)
-		this.ClockSlaveAck()
-		this.SendByte(0xA5)
+		ClearEvents()
+		SendStart()
+		SendByte(0x84)
+		ClockSlaveAck()
+		SendByte(0xA5)
 		Simulation.Wait(80)
 
-		assert this.slave.HasReceivedByte() == true
-		assert this.slave.GetReceivedByte() == 0xA5
+		assert slave.HasReceivedByte() == true
+		assert slave.GetReceivedByte() == 0xA5
 
-		this.slave.ClearReceivedByte()
-		assert this.slave.HasReceivedByte() == false
+		slave.ClearReceivedByte()
+		assert slave.HasReceivedByte() == false
 
-		this.ClockSlaveAck()
-		this.SendStop()
+		ClockSlaveAck()
+		SendStop()
 	}
 
 	/**
@@ -287,28 +287,28 @@ component I2CSlaveTest
 	@Test
 	fn TestReadTransmitAckAndNackEvents()
 	{
-		this.ClearEvents()
-		this.slave.SetTransmitByte(0x5A)
-		this.SendStart()
-		this.SendByte(0x85)
-		this.ClockSlaveAck()
-		this.slave.ClearReadRequested()
-		this.ClockReadByte()
-		this.ClockMasterAck(true)
+		ClearEvents()
+		slave.SetTransmitByte(0x5A)
+		SendStart()
+		SendByte(0x85)
+		ClockSlaveAck()
+		slave.ClearReadRequested()
+		ClockReadByte()
+		ClockMasterAck(true)
 		Simulation.Wait(80)
 
-		assert this.slave.HasTransmittedByte() == true
-		assert this.slave.WasTransmitAcked() == true
+		assert slave.HasTransmittedByte() == true
+		assert slave.WasTransmitAcked() == true
 
-		this.slave.ClearTransmittedByte()
-		assert this.slave.HasTransmittedByte() == false
+		slave.ClearTransmittedByte()
+		assert slave.HasTransmittedByte() == false
 
-		this.ClockReadByte()
-		this.ClockMasterAck(false)
+		ClockReadByte()
+		ClockMasterAck(false)
 		Simulation.Wait(80)
 
-		assert this.slave.HasTransmittedByte() == true
-		assert this.slave.WasTransmitAcked() == false
+		assert slave.HasTransmittedByte() == true
+		assert slave.WasTransmitAcked() == false
 	}
 
 	/**
@@ -317,17 +317,17 @@ component I2CSlaveTest
 	@Test
 	fn TestStopDetected()
 	{
-		this.ClearEvents()
-		this.SendStart()
-		this.SendByte(0x84)
-		this.ClockSlaveAck()
-		this.SendStop()
+		ClearEvents()
+		SendStart()
+		SendByte(0x84)
+		ClockSlaveAck()
+		SendStop()
 		Simulation.Wait(80)
 
-		assert this.slave.HasStopDetected() == true
+		assert slave.HasStopDetected() == true
 
-		this.slave.ClearStopDetected()
-		assert this.slave.HasStopDetected() == false
+		slave.ClearStopDetected()
+		assert slave.HasStopDetected() == false
 	}
 
 	/**
@@ -336,16 +336,16 @@ component I2CSlaveTest
 	@Test
 	fn TestRepeatedStartReturnsToAddressBits()
 	{
-		this.ClearEvents()
-		this.SendStart()
-		this.SendByte(0x84)
-		this.ClockSlaveAck()
-		this.SendStart()
-		this.SendByte(0x85)
+		ClearEvents()
+		SendStart()
+		SendByte(0x84)
+		ClockSlaveAck()
+		SendStart()
+		SendByte(0x85)
 		Simulation.Wait(80)
 
-		assert this.slave.HasAddressMatch() == true
-		assert this.slave.WasReadAddressed() == true
-		assert this.slave.IsReadRequested() == true
+		assert slave.HasAddressMatch() == true
+		assert slave.WasReadAddressed() == true
+		assert slave.IsReadRequested() == true
 	}
 }

@@ -75,19 +75,47 @@ component MiiAdapter : IEthernetMedia
 	/**
 	 * Borrows pins, link status, and media clocks; keeps MAC work in this context.
 	 */
-	new(macContext: IContext, receiveContext: IContext, transmitContext: IContext,
-		pins: IMiiPins, link: IEthernetLinkStatus)
+	new(
+		macContext: IContext,
+		receiveContext: IContext,
+		transmitContext: IContext,
+		pins: IMiiPins,
+		link: IEthernetLinkStatus
+	)
 	{
 		context = macContext
 		receiveDomain = receiveContext
 		transmitDomain = transmitContext
 		this.pins = pins
 		this.link = link
-		rxQueue = new MiiClockBridge<2048>(receiveDomain, context, receive.valid, receive.data, true)
-		txQueue = new MiiClockBridge<2048>(context, transmitDomain, push, token, transmit.ready)
-		receive = new MiiReceiver(receiveDomain, pins.rxData, pins.rxValid, pins.rxError, rxQueue.writeReady)
-		transmit = new MiiTransmitter(transmitDomain, commit, discard,
-			txQueue.readValid, txQueue.readData)
+		rxQueue = new MiiClockBridge<2048>(
+			receiveDomain,
+			context,
+			receive.valid,
+			receive.data,
+			true
+		)
+		txQueue = new MiiClockBridge<2048>(
+			context,
+			transmitDomain,
+			push,
+			token,
+			transmit.ready
+		)
+		receive = new MiiReceiver(
+			receiveDomain,
+			pins.rxData,
+			pins.rxValid,
+			pins.rxError,
+			rxQueue.writeReady
+		)
+		transmit = new MiiTransmitter(
+			transmitDomain,
+			commit,
+			discard,
+			txQueue.readValid,
+			txQueue.readData
+		)
 		completion = new MiiCompletionReceiver(context, transmit)
 	}
 
@@ -165,7 +193,6 @@ component MiiAdapter : IEthernetMedia
 
 				count++
 			}
-
 		}
 	}
 }

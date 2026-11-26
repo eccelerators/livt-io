@@ -46,13 +46,13 @@ component SPIMaster
 		this.bus.sclk = 0b0
 		this.bus.mosi = 0b0
 		this.bus.chip_select_n = 0b1
-		this.busy = false
-		this.selected = false
-		this.hasResult = false
-		this.resultByte = 0x00
-		this.transmitByte = 0x00
-		this.command = COMMAND_NONE
-		this.halfPeriodTicks = this.context.TicksFor(halfPeriod)
+		busy = false
+		selected = false
+		hasResult = false
+		resultByte = 0x00
+		transmitByte = 0x00
+		command = COMMAND_NONE
+		halfPeriodTicks = context.TicksFor(halfPeriod)
 	}
 
 	/**
@@ -60,7 +60,7 @@ component SPIMaster
 	 */
 	public fn HalfPeriodTicks() uint
 	{
-		return this.halfPeriodTicks
+		return halfPeriodTicks
 	}
 
 	/**
@@ -69,14 +69,14 @@ component SPIMaster
 	 */
 	public fn BeginSelect() bool
 	{
-		if (this.busy || this.selected) {
+		if (busy || selected) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.command = COMMAND_SELECT
+			busy = true
+			hasResult = false
+			command = COMMAND_SELECT
 		}
 
 		return true
@@ -88,14 +88,14 @@ component SPIMaster
 	 */
 	public fn BeginDeselect() bool
 	{
-		if (this.busy || !this.selected) {
+		if (busy || !selected) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.command = COMMAND_DESELECT
+			busy = true
+			hasResult = false
+			command = COMMAND_DESELECT
 		}
 
 		return true
@@ -107,16 +107,16 @@ component SPIMaster
 	 */
 	public fn BeginTransfer(data: byte) bool
 	{
-		if (this.busy || !this.selected) {
+		if (busy || !selected) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.resultByte = 0x00
-			this.transmitByte = data
-			this.command = COMMAND_TRANSFER
+			busy = true
+			hasResult = false
+			resultByte = 0x00
+			transmitByte = data
+			command = COMMAND_TRANSFER
 		}
 
 		return true
@@ -127,7 +127,7 @@ component SPIMaster
 	 */
 	public fn IsBusy() bool
 	{
-		return this.busy
+		return busy
 	}
 
 	/**
@@ -135,7 +135,7 @@ component SPIMaster
 	 */
 	public fn IsSelected() bool
 	{
-		return this.selected
+		return selected
 	}
 
 	/**
@@ -143,7 +143,7 @@ component SPIMaster
 	 */
 	public fn HasResult() bool
 	{
-		return this.hasResult
+		return hasResult
 	}
 
 	/**
@@ -154,7 +154,7 @@ component SPIMaster
 	 */
 	public fn GetReceivedByte() byte
 	{
-		return this.resultByte
+		return resultByte
 	}
 
 	/**
@@ -162,7 +162,7 @@ component SPIMaster
 	 */
 	public fn ClearResult()
 	{
-		this.hasResult = false
+		hasResult = false
 	}
 
 	/**
@@ -176,22 +176,22 @@ component SPIMaster
 		state Idle {
 			phaseTick = 0n0
 			bitIndex = 0
-			this.bus.sclk = 0b0
-			this.bus.mosi = 0b0
+			bus.sclk = 0b0
+			bus.mosi = 0b0
 
-			if (this.selected) {
-				this.bus.chip_select_n = 0b0
+			if (selected) {
+				bus.chip_select_n = 0b0
 			} else {
-				this.bus.chip_select_n = 0b1
+				bus.chip_select_n = 0b1
 			}
 
-			if (!this.busy) {
+			if (!busy) {
 				goto Idle
-			} elif (this.command == COMMAND_SELECT) {
+			} elif (command == COMMAND_SELECT) {
 				goto SelectDrive
-			} elif (this.command == COMMAND_DESELECT) {
+			} elif (command == COMMAND_DESELECT) {
 				goto DeselectDrive
-			} elif (this.command == COMMAND_TRANSFER) {
+			} elif (command == COMMAND_TRANSFER) {
 				goto TransferLowDrive
 			} else {
 				goto Idle
@@ -199,84 +199,84 @@ component SPIMaster
 		}
 
 		state SelectDrive {
-			this.bus.chip_select_n = 0b0
-			this.bus.sclk = 0b0
-			this.bus.mosi = 0b0
+			bus.chip_select_n = 0b0
+			bus.sclk = 0b0
+			bus.mosi = 0b0
 			goto SelectWait
 		}
 
 		state SelectWait {
-			if (phaseTick + 0n1 < this.halfPeriodTicks) {
+			if (phaseTick + 0n1 < halfPeriodTicks) {
 				phaseTick = phaseTick + 0n1
 				goto SelectWait
 			} else {
-				this.selected = true
-				this.busy = false
-				this.hasResult = true
-				this.command = COMMAND_NONE
+				selected = true
+				busy = false
+				hasResult = true
+				command = COMMAND_NONE
 				goto Idle
 			}
 		}
 
 		state DeselectDrive {
-			this.bus.chip_select_n = 0b0
-			this.bus.sclk = 0b0
-			this.bus.mosi = 0b0
+			bus.chip_select_n = 0b0
+			bus.sclk = 0b0
+			bus.mosi = 0b0
 			goto DeselectWait
 		}
 
 		state DeselectWait {
-			if (phaseTick + 0n1 < this.halfPeriodTicks) {
+			if (phaseTick + 0n1 < halfPeriodTicks) {
 				phaseTick = phaseTick + 0n1
 				goto DeselectWait
 			} else {
-				this.bus.chip_select_n = 0b1
-				this.selected = false
-				this.busy = false
-				this.hasResult = true
-				this.command = COMMAND_NONE
+				bus.chip_select_n = 0b1
+				selected = false
+				busy = false
+				hasResult = true
+				command = COMMAND_NONE
 				goto Idle
 			}
 		}
 
 		state TransferLowDrive {
-			this.bus.chip_select_n = 0b0
-			this.bus.sclk = 0b0
-			var shiftedTransmit = (this.transmitByte as int) >> (7 - bitIndex)
+			bus.chip_select_n = 0b0
+			bus.sclk = 0b0
+			var shiftedTransmit = (transmitByte as int) >> (7 - bitIndex)
 
 			if (shiftedTransmit % 2 == 0) {
-				this.bus.mosi = 0b0
+				bus.mosi = 0b0
 			} else {
-				this.bus.mosi = 0b1
+				bus.mosi = 0b1
 			}
 
 			goto TransferLowWait
 		}
 
 		state TransferLowWait {
-			if (phaseTick + 0n1 < this.halfPeriodTicks) {
+			if (phaseTick + 0n1 < halfPeriodTicks) {
 				phaseTick = phaseTick + 0n1
 				goto TransferLowWait
 			} else {
 				phaseTick = 0n0
-				this.bus.sclk = 0b1
+				bus.sclk = 0b1
 				goto TransferHighWait
 			}
 		}
 
 		state TransferHighWait {
-			if (phaseTick + 0n1 < this.halfPeriodTicks) {
+			if (phaseTick + 0n1 < halfPeriodTicks) {
 				phaseTick = phaseTick + 0n1
 				goto TransferHighWait
 			} else {
-				var receivedValue = (this.resultByte as int) << 1
+				var receivedValue = (resultByte as int) << 1
 
-				if (this.bus.miso == 0b1) {
+				if (bus.miso == 0b1) {
 					receivedValue = receivedValue + 1
 				}
 
-				this.resultByte = receivedValue as byte
-				this.bus.sclk = 0b0
+				resultByte = receivedValue as byte
+				bus.sclk = 0b0
 				phaseTick = 0n0
 
 				goto TransferAdvance
@@ -294,12 +294,12 @@ component SPIMaster
 		}
 
 		state TransferComplete {
-			this.bus.chip_select_n = 0b0
-			this.bus.sclk = 0b0
-			this.bus.mosi = 0b0
-			this.busy = false
-			this.hasResult = true
-			this.command = COMMAND_NONE
+			bus.chip_select_n = 0b0
+			bus.sclk = 0b0
+			bus.mosi = 0b0
+			busy = false
+			hasResult = true
+			command = COMMAND_NONE
 			goto Idle
 		}
 	}

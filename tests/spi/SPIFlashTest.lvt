@@ -114,6 +114,7 @@ component SPIFlashTest
 		assert transport.selections > 1
 		assert !transport.selected
 	}
+
 	/**
 	 * Identity is read in manufacturer/type/capacity order without write enable.
 	 */
@@ -126,5 +127,4 @@ component SPIFlashTest
 		assert !transport.selected
 		assert transport.capturedLength == 0
 	}
-
 }

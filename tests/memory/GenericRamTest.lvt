@@ -20,10 +20,10 @@ component GenericRamTest
 	 */
 	new()
 	{
-		this.bytes = new Ram<byte, 3>()
-		this.word = new Ram<uint, 1>()
-		this.block = new BlockRam<logic[16], 7>()
-		this.distributed = new DistributedRam<logic[32], 3>()
+		bytes = new Ram<byte, 3>()
+		word = new Ram<uint, 1>()
+		block = new BlockRam<logic[16], 7>()
+		distributed = new DistributedRam<logic[32], 3>()
 	}
 
 	/**

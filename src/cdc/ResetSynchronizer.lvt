@@ -1,0 +1,47 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use at an external reset boundary to release each clock domain safely on its
+ * own clock. Do not use a data/level synchronizer as a reset conditioner.
+ * Uses this component's clock, never its context reset. Output is active-high
+ * and initially asserted. Default assertion is asynchronous; release takes
+ * STAGES clock edges. Synchronous assertion selects a sampled pipeline for both
+ * transitions and requires a sufficiently long input pulse.
+ */
+component ResetSynchronizer<
+	STAGES: int = 2,
+	POLARITY: ResetPolarity = ResetPolarity.ActiveHigh,
+	ASSERTION_MODE: ResetAssertionMode = ResetAssertionMode.Asynchronous
+> :
+	IReset
+{
+	static assert STAGES >= 2, "Reset conditioning requires at least two stages"
+
+	// Borrowed asynchronous reset origin and raw reset input.
+	origin: IAsyncContext
+	@RefContext(origin)
+	@ResetConditioning(
+		Stages = STAGES,
+		ActiveLow = POLARITY == ResetPolarity.ActiveLow,
+		SynchronousAssertion = ASSERTION_MODE == ResetAssertionMode.Synchronous
+	)
+	public input: in reset
+
+	/**
+	 * Binds the raw external reset and its asynchronous source identity.
+	 * The owning context supplies the clock used to release the conditioned reset.
+	 */
+	new(source: IAsyncContext, @RefContext(source) input: in reset)
+	{
+		origin = source
+		this.input = input
+	}
+
+	/**
+	 * Exposes the conditioned active-high reset using the configured assertion policy.
+	 */
+	process Output[]()
+	{
+		value = sync input
+	}
+}

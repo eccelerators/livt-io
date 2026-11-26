@@ -25,14 +25,20 @@ component RmiiAdapter<ENABLE_10: bool = false>
 	txTicks: int
 	txSpeed: EthernetSpeed
 
+	/**
+	 * Borrows RMII pins, byte-level media and link status in the shared 50 MHz context.
+	 */
 	new(pins: IRmiiPins, media: IEthernetMedia, link: IEthernetLinkStatus)
 	{
-		assert this.context.ticksPerSecond == 50000000, "Ethernet requires a 50 MHz context"
+		assert context.ticksPerSecond == 50000000, "Ethernet requires a 50 MHz context"
 		this.media = media
 		this.pins = pins
 		this.link = link
 	}
 
+	/**
+	 * Connects registered RMII output state and transfer status to the borrowed interfaces.
+	 */
 	process Outputs[]()
 	{
 		media.txDone = txDone
@@ -49,11 +55,15 @@ component RmiiAdapter<ENABLE_10: bool = false>
 			|| (txSymbol == 3 && txTicks == 0 && !txFinal && txSpeed == link.speed))
 	}
 
+	/**
+	 * Serializes media bytes into RMII dibits and maintains transmit framing and completion.
+	 */
 	process Transmit()
 	{
-		state Tick {
+		state {
 			txDone = false
 			txFault = false
+
 			if (!enabled || media.txAbort || (txActive && txSpeed != link.speed)) {
 				txFault = txActive
 				txActive = false
@@ -66,7 +76,10 @@ component RmiiAdapter<ENABLE_10: bool = false>
 				pins.txData = (txShift & 0x03) as logic[2]
 				txSymbol++
 				txTicks = 0
-				if (txSpeed == EthernetSpeed.Mbps10) { txTicks = 9 }
+
+				if (txSpeed == EthernetSpeed.Mbps10) {
+					txTicks = 9
+				}
 			} elif (txActive && txFinal) {
 				txActive = false
 				pins.txEnable = 0
@@ -86,7 +99,10 @@ component RmiiAdapter<ENABLE_10: bool = false>
 					txSymbol = 0
 					txSpeed = link.speed
 					txTicks = 0
-					if (txSpeed == EthernetSpeed.Mbps10) { txTicks = 9 }
+
+					if (txSpeed == EthernetSpeed.Mbps10) {
+						txTicks = 9
+					}
 				}
 			} elif (txActive) {
 				// The wire cannot pause between bytes.
@@ -94,10 +110,12 @@ component RmiiAdapter<ENABLE_10: bool = false>
 				pins.txEnable = 0
 				txFault = true
 			}
-			goto Tick
 		}
 	}
 
+	/**
+	 * Collects RMII dibits into media bytes and reports frame boundaries and physical errors.
+	 */
 	process Receive()
 	{
 		var active = false
@@ -113,17 +131,20 @@ component RmiiAdapter<ENABLE_10: bool = false>
 		var highNibble = false
 		var assembled: logic[8] = 0
 		var bad = false
+
 		state Tick {
 			rxValid = false
 			rxStart = false
 			rxEnd = false
 			rxError = false
+
 			if (!enabled || (active && rate != link.speed)) {
 				if (active && !dropping) {
 					rxStart = !started
 					rxEnd = true
 					rxError = true
 				}
+
 				active = false
 				dropping = false
 				ticks = 0
@@ -141,12 +162,20 @@ component RmiiAdapter<ENABLE_10: bool = false>
 					bad = false
 					rate = link.speed
 				}
+
 				if (active) {
 					ticks = 0
-					if (rate == EthernetSpeed.Mbps10) { ticks = 9 }
+
+					if (rate == EthernetSpeed.Mbps10) {
+						ticks = 9
+					}
+
 					bad = bad || pins.rxError != 0
+
 					if (dropping) {
-						if (pins.crsDv == 0) { active = false }
+						if (pins.crsDv == 0) {
+							active = false
+						}
 					} elif (!aligned) {
 						if (pins.crsDv == 0 || bad || pins.rxData == 0b10) {
 							rxStart = !started
@@ -155,6 +184,7 @@ component RmiiAdapter<ENABLE_10: bool = false>
 							dropping = true
 						} elif (pins.rxData == 0b01) {
 							ones++
+
 							if (ones == 4) {
 								rxData = 0x55
 								rxValid = true
@@ -183,12 +213,14 @@ component RmiiAdapter<ENABLE_10: bool = false>
 						second = true
 					} else {
 						second = false
+
 						if (!firstDv && pins.crsDv == 0) {
 							rxEnd = true
 							rxError = bad || highNibble
 							active = false
 						} else {
 							var nibble = (firstSymbol as uint) | ((pins.rxData as uint) << 2)
+
 							if (!highNibble) {
 								assembled = nibble as logic[8]
 								highNibble = true
@@ -203,6 +235,7 @@ component RmiiAdapter<ENABLE_10: bool = false>
 					}
 				}
 			}
+
 			goto Tick
 		}
 	}

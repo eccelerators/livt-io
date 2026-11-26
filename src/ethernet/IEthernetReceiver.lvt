@@ -7,30 +7,48 @@ namespace Livt.IO
  */
 public interface IEthernetReceiver
 {
-	/** Returns configured storage capacity in bytes, excluding FCS. */
+	/**
+	 * Returns configured storage capacity in bytes, excluding FCS.
+	 */
 	fn GetReceiveCapacity() int
 
-	/** Reports published or acquired data; this snapshot grants no ownership. */
+	/**
+	 * Reports published or acquired data; this snapshot grants no ownership.
+	 */
 	fn HasReceiveFrame() bool
 
-	/** Success acquires a frame; Busy means already acquired, NotReady no frame. */
+	/**
+	 * Success acquires a frame; Busy means already acquired, NotReady no frame.
+	 */
 	fn TryAcquire() EthernetResult
 
-	/** Returns exact acquired length, or zero without an acquisition. */
+	/**
+	 * Returns exact acquired length, or zero without an acquisition.
+	 */
 	fn GetReceiveLength() int
 
-	/** Success reads an acquired byte; Invalid assigns zero and changes nothing. */
+	/**
+	 * Success reads an acquired byte; Invalid assigns zero and changes nothing.
+	 */
 	fn TryRead(index: int, value: out byte) EthernetResult
 
-	/** Success releases acquired storage; Invalid means no acquisition. */
+	/**
+	 * Success releases acquired storage; Invalid means no acquisition.
+	 */
 	fn TryRelease() EthernetResult
 
-	/** Reports a sticky local capture failure, independently of valid frame data. */
+	/**
+	 * Reports a sticky local capture failure, independently of valid frame data.
+	 */
 	fn HasReceiveError() bool
 
-	/** Success clears a capture failure; NotReady means none is pending. */
+	/**
+	 * Success clears a capture failure; NotReady means none is pending.
+	 */
 	fn TryAcknowledgeReceiveError() EthernetResult
 
-	/** Returns the selected saturating discard counter since reset. */
+	/**
+	 * Returns the selected saturating discard counter since reset.
+	 */
 	fn GetDiscardCount(reason: EthernetReceiveDiscard) uint
 }

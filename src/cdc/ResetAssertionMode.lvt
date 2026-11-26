@@ -1,0 +1,12 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Selects whether reset assertion is immediate or sampled by the destination clock.
+ * Release is synchronized in both modes. Synchronous assertion requires an input
+ * pulse long enough to traverse the configured sampling stages.
+ */
+enum ResetAssertionMode
+{
+	Asynchronous
+	Synchronous
+}

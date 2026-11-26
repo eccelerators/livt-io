@@ -1,0 +1,42 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for infrequent toggle-encoded notifications when the destination observes
+ * every cycle. Use a handshake when the producer must wait for acceptance.
+ * Observes a toggle-encoded event as a one-destination-cycle pulse.
+ * Both sides must establish phase zero before traffic. MIN_SPACING is a source
+ * guarantee in destination cycles, not a throttle or a lossless delivery promise.
+ * The consumer must observe every destination cycle; events are not queued.
+ */
+component ToggleSynchronizer<MIN_SPACING: int = 2>
+{
+	static assert MIN_SPACING >= 2, "Toggle events require at least two destination cycles between transitions"
+
+	// Borrowed event origin; the producer holds its toggle between events.
+	origin: IAsyncContext
+	@RefContext(origin)
+	@ToggleEvent(MinSpacing = MIN_SPACING)
+	public input: in logic
+	public pulse: out logic
+
+	/**
+	 * Binds a persistent event toggle and its asynchronous source identity.
+	 * The producer must respect MIN_SPACING and the documented reset coordination.
+	 */
+	new(
+		source: IAsyncContext,
+		@RefContext(source) @ToggleEvent(MinSpacing = MIN_SPACING) input: in logic
+	)
+	{
+		origin = source
+		this.input = input
+	}
+
+	/**
+	 * Produces one destination-clock pulse for each observed toggle transition.
+	 */
+	process Output[]()
+	{
+		pulse = sync input
+	}
+}

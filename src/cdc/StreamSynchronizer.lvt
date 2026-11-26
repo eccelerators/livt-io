@@ -1,0 +1,100 @@
+namespace Livt.IO.Cdc
+
+using Livt.Collections
+
+/**
+ * Use for ordered samples, bytes or packet tokens between independent clocks
+ * when bursts and temporary consumer stalls need buffering. Use a handshake for
+ * isolated transfers where the producer can wait for each acknowledgement.
+ *
+ * Write acceptance is writeValid && writeReady on the write edge; read acceptance
+ * is readValid && readReady on the read edge. Hold valid/data stable when stalled.
+ * Wire status/data through a combinational process before clocked consumption;
+ * scheduled component-field access adds sampling latency to the handshake.
+ * CAPACITY is power-of-two FIFO storage; the registered response and two output
+ * slots are additional in-flight storage. STORAGE selects the existing FIFO's
+ * memory implementation without changing the transfer contract.
+ *
+ * Reset both domains together with traffic stopped; reset discards queued data.
+ * The startup barrier waits for both cleared pointers. A stopped domain stalls
+ * startup/progress and backpressure prevents overflow. Independent resets during
+ * traffic are unsupported. The underlying AsyncFifo's physical CDC obligations
+ * still apply; this component does not generate clocks or guarantee timing closure.
+ */
+component StreamSynchronizer<
+	T,
+	CAPACITY: int = 256,
+	STORAGE: IFifoStorage<T, FifoStorageGeometry<CAPACITY>> & new() = AsyncFifoArray<T, CAPACITY>
+>
+{
+	static assert CAPACITY >= 2 && (CAPACITY & (CAPACITY - 1)) == 0,
+		"Stream FIFO capacity must be a power of two, at least two"
+
+	// Owned storage, coordinated startup and destination response buffering.
+	fifo: AsyncFifo<T, CAPACITY, STORAGE>
+	writeStartup: StreamStartup
+	readStartup: StreamStartup
+	output: StreamReadBuffer<T>
+
+	// Source-side live request and startup-qualified FIFO push.
+	writeValid: bool
+	push: bool
+
+	// Borrowed read-domain identity used to describe output provenance.
+	readOrigin: IContext
+
+	// Backpressure in the write domain; valid/data in the read domain.
+	public writeReady: out bool
+	@RefContext(readOrigin)
+	public readValid: out bool
+	@RefContext(readOrigin)
+	public readData: out T
+
+	/**
+	 * Borrows the two clock/reset contexts and live ready/valid endpoints.
+	 * Owns the FIFO, paired startup barriers and destination response buffer.
+	 * Both domains must reset together before traffic begins.
+	 */
+	new(
+		writeDomain: IContext,
+		readDomain: IContext,
+		@RefContext(writeDomain) writeValid: in bool,
+		@RefContext(writeDomain) writeData: in T,
+		@RefContext(readDomain) readReady: in bool
+	)
+	{
+		context = writeDomain
+		readOrigin = readDomain
+		this.writeValid = writeValid
+		writeStartup = new StreamStartup(writeDomain, readDomain, fifo.readCleared)
+		readStartup = new StreamStartup(readDomain, writeDomain, fifo.writeCleared)
+		output = new StreamReadBuffer<T>(
+			readDomain,
+			readStartup.active,
+			fifo.popValid,
+			fifo.popData,
+			readReady
+		)
+		fifo = new AsyncFifo<T, CAPACITY, STORAGE>(
+			writeDomain,
+			readDomain,
+			writeStartup.clear,
+			readStartup.clear,
+			push,
+			writeData,
+			output.pop
+		)
+	}
+
+	/**
+	 * Connects source backpressure and destination data without extra register stages.
+	 * The startup barrier prevents writes until the FIFO has been cleared.
+	 */
+	process Ports[]()
+	{
+		push = writeValid && writeStartup.active
+		writeReady = writeStartup.active && !fifo.full && context.rst == 0b0
+		readValid = output.valid
+		readData = output.data
+	}
+}

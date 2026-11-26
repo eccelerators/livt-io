@@ -20,8 +20,8 @@ component OpenDrainProbe
 	new(busAdapter: flip I2CBus)
 	{
 		this.busAdapter = busAdapter
-		this.scl_drive_low = 0b0
-		this.sda_drive_low = 0b0
+		scl_drive_low = 0b0
+		sda_drive_low = 0b0
 	}
 
 	/**
@@ -31,8 +31,8 @@ component OpenDrainProbe
 	process ApplyDrive()
 	{
 		state {
-			this.busAdapter.scl_drive_low = this.scl_drive_low
-			this.busAdapter.sda_drive_low = this.sda_drive_low
+			busAdapter.scl_drive_low = scl_drive_low
+			busAdapter.sda_drive_low = sda_drive_low
 		}
 	}
 
@@ -41,7 +41,7 @@ component OpenDrainProbe
 	 */
 	public fn DriveSclLow()
 	{
-		this.scl_drive_low = 0b1
+		scl_drive_low = 0b1
 	}
 
 	/**
@@ -49,7 +49,7 @@ component OpenDrainProbe
 	 */
 	public fn ReleaseScl()
 	{
-		this.scl_drive_low = 0b0
+		scl_drive_low = 0b0
 	}
 
 	/**
@@ -57,7 +57,7 @@ component OpenDrainProbe
 	 */
 	public fn DriveSdaLow()
 	{
-		this.sda_drive_low = 0b1
+		sda_drive_low = 0b1
 	}
 
 	/**
@@ -65,7 +65,7 @@ component OpenDrainProbe
 	 */
 	public fn ReleaseSda()
 	{
-		this.sda_drive_low = 0b0
+		sda_drive_low = 0b0
 	}
 
 	/**
@@ -73,7 +73,7 @@ component OpenDrainProbe
 	 */
 	public fn ReadScl() logic
 	{
-		return this.busAdapter.scl
+		return busAdapter.scl
 	}
 
 	/**
@@ -81,7 +81,7 @@ component OpenDrainProbe
 	 */
 	public fn ReadSda() logic
 	{
-		return this.busAdapter.sda
+		return busAdapter.sda
 	}
 }
 
@@ -104,10 +104,10 @@ component I2COpenDrainPinsTest
 	 */
 	new()
 	{
-		this.scl = 0bZ
-		this.sda = 0bZ
-		this.pins = new I2COpenDrainPins(this.scl, this.sda)
-		this.probe = new OpenDrainProbe(this.pins)
+		scl = 0bZ
+		sda = 0bZ
+		pins = new I2COpenDrainPins(scl, sda)
+		probe = new OpenDrainProbe(pins)
 	}
 
 	/**
@@ -116,12 +116,12 @@ component I2COpenDrainPinsTest
 	@Test
 	fn TestReleasedLinesReadHigh()
 	{
-		this.probe.ReleaseScl()
-		this.probe.ReleaseSda()
+		probe.ReleaseScl()
+		probe.ReleaseSda()
 		Simulation.Wait(80)
 
-		assert this.probe.ReadScl() == 0b1
-		assert this.probe.ReadSda() == 0b1
+		assert probe.ReadScl() == 0b1
+		assert probe.ReadSda() == 0b1
 	}
 
 	/**
@@ -130,18 +130,18 @@ component I2COpenDrainPinsTest
 	@Test
 	fn TestDriveLowAndRelease()
 	{
-		this.probe.DriveSclLow()
-		this.probe.DriveSdaLow()
+		probe.DriveSclLow()
+		probe.DriveSdaLow()
 		Simulation.Wait(80)
 
-		assert this.probe.ReadScl() == 0b0
-		assert this.probe.ReadSda() == 0b0
+		assert probe.ReadScl() == 0b0
+		assert probe.ReadSda() == 0b0
 
-		this.probe.ReleaseScl()
-		this.probe.ReleaseSda()
+		probe.ReleaseScl()
+		probe.ReleaseSda()
 		Simulation.Wait(80)
 
-		assert this.probe.ReadScl() == 0b1
-		assert this.probe.ReadSda() == 0b1
+		assert probe.ReadScl() == 0b1
+		assert probe.ReadSda() == 0b1
 	}
 }

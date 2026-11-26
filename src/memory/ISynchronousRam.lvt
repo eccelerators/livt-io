@@ -7,7 +7,11 @@ namespace Livt.IO
  * readData, suppresses commands and retains cells. Unwritten cells are unspecified.
  * GEOMETRY identifies capacity; ADDRESS is its unsigned hardware address type.
  */
-interface ISynchronousRam<T, ADDRESS, GEOMETRY>
+interface ISynchronousRam<
+	T,
+	ADDRESS,
+	GEOMETRY
+>
 {
 	// Consumer-owned command, stable before the accepting edge.
 	enable: in bool

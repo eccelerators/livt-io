@@ -7,7 +7,11 @@ namespace Livt.IO
  * retains cells and does not gate reads. Unwritten cells are unspecified.
  * A read of the written cell observes the new value after the write edge.
  */
-interface IAsynchronousRam<T, ADDRESS, GEOMETRY>
+interface IAsynchronousRam<
+	T,
+	ADDRESS,
+	GEOMETRY
+>
 {
 	// Consumer-owned address and write command.
 	writeEnable: in bool

@@ -53,11 +53,11 @@ component Dp83848Registers : IMdioController
 		}
 
 		if (register == 4) {
-			this.advertisement = value
+			advertisement = value
 		}
 
 		if (register == 23) {
-			this.mode = value
+			mode = value
 		}
 
 		return EthernetResult.Success

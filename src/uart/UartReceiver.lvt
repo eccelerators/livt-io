@@ -7,13 +7,15 @@ namespace Livt.IO
  * one-cycle `rx_dv` pulse when a valid byte has been decoded. Invalid parity
  * or stop bits reject the frame and pulse `rx_frame_error` instead.
  */
-component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
+component UartReceiver<
+	DATA_BITS: UartDataBits = UartDataBits.Eight,
 	PARITY: UartParity = UartParity.None,
 	STOP_BITS: UartStopBits = UartStopBits.One,
-	BAUD: Frequency = 115200Hz>
+	BAUD: Frequency = 115200Hz
+>
 {
 	// Compile-time bit timing and the minimum width of the bit-period counter.
-	const TICKS_PER_BIT: uint = this.context.TicksPer(BAUD)
+	const TICKS_PER_BIT: uint = context.TicksPer(BAUD)
 	const CLOCK_COUNT_BITS: int = Bits.RequiredFor(TICKS_PER_BIT - 1)
 
 	// Wire levels used to qualify frame boundaries.
@@ -33,7 +35,12 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 	/**
 	 * Configures reception at a compile-time baud rate and frame format.
 	 */
-	new(rx: in logic, rx_dv: out logic, rx_byte: out logic[8], rx_frame_error: out logic)
+	new(
+		rx: in logic,
+		rx_dv: out logic,
+		rx_byte: out logic[8],
+		rx_frame_error: out logic
+	)
 	{
 		this.rx = rx
 
@@ -47,7 +54,7 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 	 */
 	public fn IsDataValid() logic
 	{
-		return this.rx_dv
+		return rx_dv
 	}
 
 	/**
@@ -55,7 +62,7 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 	 */
 	public fn GetData() byte
 	{
-		return this.rx_byte as byte
+		return rx_byte as byte
 	}
 
 	/**
@@ -63,7 +70,7 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 	 */
 	public fn IsFrameError() logic
 	{
-		return this.rx_frame_error
+		return rx_frame_error
 	}
 
 	/**
@@ -72,8 +79,8 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 	process DoubleRegisterData()
 	{
 		state {
-			this.rx_tmp = this.rx
-			this.rx_data = this.rx_tmp
+			rx_tmp = rx
+			rx_data = rx_tmp
 		}
 	}
 
@@ -90,10 +97,10 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 			clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
 			bit_index = 0
 			parity = 0b0
-			this.rx_dv = 0
-			this.rx_frame_error = 0
+			rx_dv = 0
+			rx_frame_error = 0
 
-			if (this.rx_data == START_BIT) {
+			if (rx_data == START_BIT) {
 				goto Receiving
 			} else {
 				goto Idle
@@ -102,9 +109,9 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 
 		state Receiving {
 			if ((clock_count as uint) == TICKS_PER_BIT / 2) {
-				if (this.rx_data == 0) {
+				if (rx_data == 0) {
 					clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
-					this.rx_byte = 0
+					rx_byte = 0
 					goto DataBits
 				} else {
 					goto Idle
@@ -121,10 +128,10 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 				goto DataBits
 			} else {
 				clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
-				this.rx_byte[bit_index as uint] = this.rx_data
+				rx_byte[bit_index as uint] = rx_data
 
 				static if (PARITY != UartParity.None) {
-					parity = parity ^ this.rx_data
+					parity = parity ^ rx_data
 				}
 
 				static if (DATA_BITS == UartDataBits.Five) {
@@ -192,17 +199,17 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 					clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
 
 					static if (PARITY == UartParity.Even) {
-						if (this.rx_data == parity) {
+						if (rx_data == parity) {
 							goto StopBit
 						} else {
-							this.rx_frame_error = 1;
+							rx_frame_error = 1;
 							goto WaitForIdle
 						}
 					} else {
-						if (this.rx_data != parity) {
+						if (rx_data != parity) {
 							goto StopBit
 						} else {
-							this.rx_frame_error = 1;
+							rx_frame_error = 1;
 							goto WaitForIdle
 						}
 					}
@@ -217,15 +224,15 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 			} else {
 				clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
 
-				if (this.rx_data == STOP_BIT) {
+				if (rx_data == STOP_BIT) {
 					static if (STOP_BITS == UartStopBits.Two) {
 						goto SecondStopBit
 					} else {
-						this.rx_dv = 1
+						rx_dv = 1
 						goto Cleanup
 					}
 				} else {
-					this.rx_frame_error = 1
+					rx_frame_error = 1
 					goto WaitForIdle
 				}
 			}
@@ -239,11 +246,11 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 				} else {
 					clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
 
-					if (this.rx_data == STOP_BIT) {
-						this.rx_dv = 1
+					if (rx_data == STOP_BIT) {
+						rx_dv = 1
 						goto Cleanup
 					} else {
-						this.rx_frame_error = 1
+						rx_frame_error = 1
 						goto WaitForIdle
 					}
 				}
@@ -253,9 +260,9 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		state WaitForIdle {
 			// After a framing error, wait for the line to return to idle-high before
 			// accepting a new start bit. This prevents immediately re-arming on a low line.
-			this.rx_frame_error = 0
+			rx_frame_error = 0
 
-			if (this.rx_data == STOP_BIT) {
+			if (rx_data == STOP_BIT) {
 				goto Idle
 			} else {
 				goto WaitForIdle
@@ -263,8 +270,8 @@ component UartReceiver<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		}
 
 		state Cleanup {
-			this.rx_dv = 0
-			this.rx_frame_error = 0
+			rx_dv = 0
+			rx_frame_error = 0
 			goto Idle
 		}
 	}

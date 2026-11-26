@@ -16,7 +16,7 @@ component I2CTimeoutBus : I2CBus
 	 */
 	new()
 	{
-		this.stretched = true
+		stretched = true
 	}
 
 	/**
@@ -25,15 +25,15 @@ component I2CTimeoutBus : I2CBus
 	process Resolve()
 	{
 		state {
-			this.ticks++
+			ticks++
 
-			if (this.stretched) {
-				this.scl = 0b0
+			if (stretched) {
+				scl = 0b0
 			} else {
-				this.scl = ~this.scl_drive_low
+				scl = ~scl_drive_low
 			}
 
-			this.sda = ~this.sda_drive_low
+			sda = ~sda_drive_low
 		}
 	}
 
@@ -43,7 +43,7 @@ component I2CTimeoutBus : I2CBus
 	public fn ReleaseClock()
 	{
 		state {
-			this.stretched = false
+			stretched = false
 		}
 	}
 
@@ -53,7 +53,7 @@ component I2CTimeoutBus : I2CBus
 	public fn HoldClock()
 	{
 		state {
-			this.stretched = true
+			stretched = true
 		}
 	}
 
@@ -62,7 +62,7 @@ component I2CTimeoutBus : I2CBus
 	 */
 	public fn Ticks() uint
 	{
-		return this.ticks
+		return ticks
 	}
 
 	/**
@@ -70,6 +70,6 @@ component I2CTimeoutBus : I2CBus
 	 */
 	public fn LinesReleased() bool
 	{
-		return this.scl_drive_low == 0b0 && this.sda_drive_low == 0b0
+		return scl_drive_low == 0b0 && sda_drive_low == 0b0
 	}
 }

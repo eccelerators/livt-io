@@ -18,8 +18,8 @@ component I2CMasterTestBus : I2CBus
 	 */
 	new()
 	{
-		this.observed_scl = 0b1
-		this.observed_sda = 0b1
+		observed_scl = 0b1
+		observed_sda = 0b1
 	}
 
 	/**
@@ -28,8 +28,8 @@ component I2CMasterTestBus : I2CBus
 	process ApplyObservedLines()
 	{
 		state {
-			this.scl = this.observed_scl
-			this.sda = this.observed_sda
+			scl = observed_scl
+			sda = observed_sda
 		}
 	}
 
@@ -39,8 +39,8 @@ component I2CMasterTestBus : I2CBus
 	public fn SetObservedLines(sclValue: logic, sdaValue: logic)
 	{
 		state {
-			this.observed_scl = sclValue
-			this.observed_sda = sdaValue
+			observed_scl = sclValue
+			observed_sda = sdaValue
 		}
 	}
 }
@@ -62,8 +62,8 @@ component I2CMasterTest
 	 */
 	new()
 	{
-		this.bus = new I2CMasterTestBus()
-		this.master = new I2CMaster(this.bus)
+		bus = new I2CMasterTestBus()
+		master = new I2CMaster(bus)
 	}
 
 	/**
@@ -72,9 +72,8 @@ component I2CMasterTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 	}
 
@@ -84,22 +83,22 @@ component I2CMasterTest
 	@Test
 	fn TestBusyRejectsSecondCommand()
 	{
-		this.bus.SetObservedLines(0b1, 0b1)
+		bus.SetObservedLines(0b1, 0b1)
 
-		var started: bool = this.master.BeginStart()
-		var rejected: bool = this.master.BeginStop()
+		var started: bool = master.BeginStart()
+		var rejected: bool = master.BeginStop()
 
 		assert started == true
 		assert rejected == false
-		assert this.master.IsBusy() == true
+		assert master.IsBusy() == true
 
-		this.WaitForCommand()
+		WaitForCommand()
 
-		assert this.master.IsBusy() == false
-		assert this.master.HasResult() == true
+		assert master.IsBusy() == false
+		assert master.HasResult() == true
 
-		this.master.ClearResult()
-		assert this.master.HasResult() == false
+		master.ClearResult()
+		assert master.HasResult() == false
 	}
 
 	/**
@@ -108,16 +107,16 @@ component I2CMasterTest
 	@Test
 	fn TestWriteWithoutTargetReportsNack()
 	{
-		this.bus.SetObservedLines(0b1, 0b1)
+		bus.SetObservedLines(0b1, 0b1)
 
-		var accepted: bool = this.master.BeginWriteByte(0x55)
+		var accepted: bool = master.BeginWriteByte(0x55)
 		assert accepted == true
 
-		this.WaitForCommand()
+		WaitForCommand()
 
-		assert this.master.HasResult() == true
-		assert this.master.WasAckReceived() == false
-		assert this.master.WasNackReceived() == true
+		assert master.HasResult() == true
+		assert master.WasAckReceived() == false
+		assert master.WasNackReceived() == true
 	}
 
 	/**
@@ -126,16 +125,16 @@ component I2CMasterTest
 	@Test
 	fn TestWriteWithExternalAckReportsAck()
 	{
-		this.bus.SetObservedLines(0b1, 0b0)
+		bus.SetObservedLines(0b1, 0b0)
 
-		var accepted: bool = this.master.BeginWriteByte(0x55)
+		var accepted: bool = master.BeginWriteByte(0x55)
 		assert accepted == true
 
-		this.WaitForCommand()
+		WaitForCommand()
 
-		assert this.master.HasResult() == true
-		assert this.master.WasAckReceived() == true
-		assert this.master.WasNackReceived() == false
+		assert master.HasResult() == true
+		assert master.WasAckReceived() == true
+		assert master.WasNackReceived() == false
 	}
 
 	/**
@@ -144,15 +143,15 @@ component I2CMasterTest
 	@Test
 	fn TestBeginWriteAddressSendsShiftedWriteAddress()
 	{
-		this.bus.SetObservedLines(0b1, 0b0)
+		bus.SetObservedLines(0b1, 0b0)
 
-		var accepted: bool = this.master.BeginWriteAddress(0x42)
+		var accepted: bool = master.BeginWriteAddress(0x42)
 		assert accepted == true
 
-		this.WaitForCommand()
+		WaitForCommand()
 
-		assert this.master.HasResult() == true
-		assert this.master.WasAckReceived() == true
+		assert master.HasResult() == true
+		assert master.WasAckReceived() == true
 	}
 
 	/**
@@ -161,15 +160,15 @@ component I2CMasterTest
 	@Test
 	fn TestBeginReadAddressSendsShiftedReadAddress()
 	{
-		this.bus.SetObservedLines(0b1, 0b0)
+		bus.SetObservedLines(0b1, 0b0)
 
-		var accepted: bool = this.master.BeginReadAddress(0x42)
+		var accepted: bool = master.BeginReadAddress(0x42)
 		assert accepted == true
 
-		this.WaitForCommand()
+		WaitForCommand()
 
-		assert this.master.HasResult() == true
-		assert this.master.WasAckReceived() == true
+		assert master.HasResult() == true
+		assert master.WasAckReceived() == true
 	}
 
 	/**
@@ -178,13 +177,13 @@ component I2CMasterTest
 	@Test
 	fn TestAddressHelpersRejectInvalidSevenBitAddress()
 	{
-		this.bus.SetObservedLines(0b1, 0b1)
-		this.master.ClearResult()
+		bus.SetObservedLines(0b1, 0b1)
+		master.ClearResult()
 
-		assert this.master.BeginWriteAddress(0x80) == false
-		assert this.master.BeginReadAddress(0x80) == false
-		assert this.master.IsBusy() == false
-		assert this.master.HasResult() == false
+		assert master.BeginWriteAddress(0x80) == false
+		assert master.BeginReadAddress(0x80) == false
+		assert master.IsBusy() == false
+		assert master.HasResult() == false
 	}
 
 	/**
@@ -193,15 +192,15 @@ component I2CMasterTest
 	@Test
 	fn TestReadReleasedLineReturnsAllOnes()
 	{
-		this.bus.SetObservedLines(0b1, 0b1)
+		bus.SetObservedLines(0b1, 0b1)
 
-		var accepted: bool = this.master.BeginReadByte(false)
+		var accepted: bool = master.BeginReadByte(false)
 		assert accepted == true
 
-		this.WaitForCommand()
+		WaitForCommand()
 
-		assert this.master.HasResult() == true
-		assert this.master.GetReadByte() == 0xFF
+		assert master.HasResult() == true
+		assert master.GetReadByte() == 0xFF
 	}
 
 	/**
@@ -210,18 +209,18 @@ component I2CMasterTest
 	@Test
 	fn TestClockStretchKeepsMasterBusyUntilSclReleased()
 	{
-		this.bus.SetObservedLines(0b0, 0b1)
+		bus.SetObservedLines(0b0, 0b1)
 
-		var accepted: bool = this.master.BeginStop()
+		var accepted: bool = master.BeginStop()
 		assert accepted == true
 
-		Simulation.Wait(this.master.HalfPeriodTicks() * 2)
-		assert this.master.IsBusy() == true
+		Simulation.Wait(master.HalfPeriodTicks() * 2)
+		assert master.IsBusy() == true
 
-		this.bus.SetObservedLines(0b1, 0b1)
-		this.WaitForCommand()
+		bus.SetObservedLines(0b1, 0b1)
+		WaitForCommand()
 
-		assert this.master.IsBusy() == false
-		assert this.master.HasResult() == true
+		assert master.IsBusy() == false
+		assert master.HasResult() == true
 	}
 }

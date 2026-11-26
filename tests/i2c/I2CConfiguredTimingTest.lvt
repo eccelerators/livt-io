@@ -18,8 +18,8 @@ component I2CConfiguredTimingTest
 	 */
 	new()
 	{
-		this.bus = new I2CTimingBus()
-		this.master = new I2CMaster<50000Hz>(this.bus)
+		bus = new I2CTimingBus()
+		master = new I2CMaster<50000Hz>(bus)
 	}
 
 	/**
@@ -28,19 +28,19 @@ component I2CConfiguredTimingTest
 	@Test
 	fn MeasuresConfiguredClockPhases()
 	{
-		assert this.master.HalfPeriodTicks() == 500
-		assert this.master.BeginWriteByte(0xA5)
+		assert master.HalfPeriodTicks() == 500
+		assert master.BeginWriteByte(0xA5)
 
-		while (this.master.IsBusy()) {
+		while (master.IsBusy()) {
 			state {}
 		}
 
-		assert this.master.HasResult()
-		assert this.master.WasNackReceived()
-		assert this.bus.Edges() == 19
-		assert this.bus.MinimumLow() >= 500
-		assert this.bus.MinimumLow() < 500 + 20
-		assert this.bus.MinimumHigh() >= 500
-		assert this.bus.MinimumHigh() < 500 + 20
+		assert master.HasResult()
+		assert master.WasNackReceived()
+		assert bus.Edges() == 19
+		assert bus.MinimumLow() >= 500
+		assert bus.MinimumLow() < 500 + 20
+		assert bus.MinimumHigh() >= 500
+		assert bus.MinimumHigh() < 500 + 20
 	}
 }

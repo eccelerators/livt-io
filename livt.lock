@@ -1,0 +1,6 @@
+version = '1.0'
+generated = '2026-11-26T17:25:02.975119028Z'
+dependencies.'Livt.Collections'.version = '1.4.4'
+dependencies.'Livt.Collections'.source = 'https://api.packages.livt.eccelerators.com'
+dependencies.'Livt.Collections'.checksum = 'sha256:2a2f1fb1adcf56bbb54830a96f24bcffd19ee517dcb12da794f9ab284bc41e94'
+dependencies.'Livt.Collections'.archive_sha256 = '8ddbf5ea5a4d229a70fd607c3bd6a25491e29a223b5e2c68f9e0b7c025587092'

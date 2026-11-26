@@ -6,7 +6,13 @@ namespace Livt.IO
  * supplies a synthesis hint; it never changes the asynchronous read contract.
  * ADDRESS must represent every index as an unsigned value of at most 32 bits.
  */
-component AsynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : IAsynchronousRam<T, ADDRESS, RamGeometry<CAPACITY>>
+component AsynchronousRam<
+	T,
+	ADDRESS,
+	CAPACITY: int = 64,
+	STYLE: MemoryStyle = MemoryStyle.Auto
+> :
+	IAsynchronousRam<T, ADDRESS, RamGeometry<CAPACITY>>
 {
 	// Narrow unsigned address geometry, including capacity one.
 	public const ADDRESS_BITS: int = Bits.RequiredFor(CAPACITY - 1)
@@ -27,8 +33,8 @@ component AsynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = M
 	 */
 	process Command[]()
 	{
-		writeCommand = this.writeEnable
-		writePayload = this.writeData
+		writeCommand = writeEnable
+		writePayload = writeData
 	}
 
 	/**
@@ -36,10 +42,10 @@ component AsynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = M
 	 */
 	process ReadPort[]()
 	{
-		this.readData = 0
+		readData = 0
 
-		if ((this.address as uint) < (CAPACITY as uint)) {
-			this.readData = storage[this.address as uint]
+		if ((address as uint) < (CAPACITY as uint)) {
+			readData = storage[address as uint]
 		}
 	}
 
@@ -48,12 +54,10 @@ component AsynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = M
 	 */
 	process WritePort()
 	{
-		state Tick {
-			if (writeCommand && (this.address as uint) < (CAPACITY as uint)) {
-				storage[this.address as uint] = writePayload
+		state {
+			if (writeCommand && (address as uint) < (CAPACITY as uint)) {
+				storage[address as uint] = writePayload
 			}
-
-			goto Tick
 		}
 	}
 }

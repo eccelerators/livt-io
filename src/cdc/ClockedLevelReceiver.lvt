@@ -1,0 +1,36 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Internal control receiver for two known clock domains. Use the public transfer
+ * adapters for payloads; this helper samples only a persistent control level.
+ */
+component ClockedLevelReceiver
+{
+	// Source identity and persistent control input; this component owns the receiver.
+	origin: IContext
+	@RefContext(origin)
+	@Level
+	public input: in bool
+
+	// Final synchronized level in the destination context.
+	public value: out bool
+
+	/**
+	 * Borrows the destination clock/reset and the source-domain level.
+	 * The input must persist long enough to be observed by the destination.
+	 */
+	new(destination: IContext, source: IContext, @RefContext(source) input: in bool)
+	{
+		context = destination
+		origin = source
+		this.input = input
+	}
+
+	/**
+	 * Exposes the synchronized control level without adding an output register.
+	 */
+	process Output[]()
+	{
+		value = sync input
+	}
+}

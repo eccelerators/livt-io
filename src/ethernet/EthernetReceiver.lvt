@@ -8,17 +8,26 @@ namespace Livt.IO
 component EthernetReceiver<CAPACITY: int = 1514, PROMISCUOUS: bool = false> : IEthernetReceiver
 {
 	static assert CAPACITY >= 60 && CAPACITY <= 1514, "Ethernet capacity must be 60..1514"
+
+	// Borrowed media/link interfaces and the construction-time address filter.
 	media: IEthernetMedia
 	link: IEthernetLinkStatus
 	localMac: byte[6]
+
+	// Widths for frame storage, lengths and the FCS tail.
 	const ADDRESS_BITS: int = Bits.RequiredFor(CAPACITY - 1)
 	const LENGTH_BITS: int = Bits.RequiredFor(CAPACITY)
+
 	// Four FCS bytes plus one saturated oversize sentinel must fit.
 	const COUNT_BITS: int = Bits.RequiredFor(CAPACITY + 5)
+
+	// Owned frame RAM and its pending write command.
 	ram: SynchronousRam<byte, logic[ADDRESS_BITS], CAPACITY, MemoryStyle.Block>
 	writePending: bool
 	writeAddress: logic[ADDRESS_BITS]
 	writeByte: byte
+
+	// Frame ownership and receive-side validation state.
 	published: bool
 	acquired: bool
 	length: logic[LENGTH_BITS]
@@ -37,6 +46,7 @@ component EthernetReceiver<CAPACITY: int = 1514, PROMISCUOUS: bool = false> : IE
 	rate: EthernetSpeed
 	counters: uint[6]
 
+	// Serialized application mailbox and registered read response.
 	command: logic[2]
 	address: int
 	request: bool
@@ -46,53 +56,147 @@ component EthernetReceiver<CAPACITY: int = 1514, PROMISCUOUS: bool = false> : IE
 	readPending: logic[2]
 	readValue: byte
 
+	/**
+	 * Borrows media and link status, samples the local MAC address and owns a frame RAM.
+	 * Requires a 50 MHz context; no frame is initially published or acquired.
+	 */
 	new(media: IEthernetMedia, link: IEthernetLinkStatus, localMac: byte[6])
 	{
-		assert this.context.ticksPerSecond == 50000000, "Ethernet requires a 50 MHz context"
-		this.ram = new SynchronousRam<byte, logic[ADDRESS_BITS], CAPACITY, MemoryStyle.Block>()
+		assert context.ticksPerSecond == 50000000, "Ethernet requires a 50 MHz context"
+		ram = new SynchronousRam<byte, logic[ADDRESS_BITS], CAPACITY, MemoryStyle.Block>()
 		this.media = media
 		this.link = link
 		this.localMac = localMac
 	}
 
+	/**
+	 * Submits a serialized ownership or read operation and waits for the mailbox result.
+	 * One scheduled caller must coordinate acquisition, reads and release.
+	 */
 	fn Execute(operation: int, index: int) EthernetResult
 	{
-		state { command = operation as logic[2]; address = index; request = !request }
-		while (request != completed) { state {} }
+		state {
+			command = operation as logic[2];
+			address = index;
+			request = !request
+		}
+
+		while (request != completed) {
+			state {}
+		}
+
 		return result
 	}
 
-	override fn GetReceiveCapacity() int { return CAPACITY }
-	override fn HasReceiveFrame() bool { return published || acquired }
-	override fn TryAcquire() EthernetResult { return Execute(1, 0) }
-	override fn TryRelease() EthernetResult { return Execute(2, 0) }
+	/**
+	 * Returns the largest stored frame byte count, excluding the received FCS.
+	 */
+	override fn GetReceiveCapacity() int
+	{
+		return CAPACITY
+	}
+
+	/**
+	 * Reports whether a frame is published or already acquired.
+	 * This is a snapshot, not a reservation; use TryAcquire before reading.
+	 */
+	override fn HasReceiveFrame() bool
+	{
+		return published || acquired
+	}
+
+	/**
+	 * Requests exclusive ownership of the published frame and returns the command result.
+	 */
+	override fn TryAcquire() EthernetResult
+	{
+		return Execute(1, 0)
+	}
+
+	/**
+	 * Releases the acquired frame through the mailbox so storage can receive another frame.
+	 */
+	override fn TryRelease() EthernetResult
+	{
+		return Execute(2, 0)
+	}
+
+	/**
+	 * Returns the acquired frame length, or zero when no frame is acquired.
+	 */
 	override fn GetReceiveLength() int
 	{
-		if (acquired) { return (length as uint) as int }
+		if (acquired) {
+			return (length as uint) as int
+		}
+
 		return 0
 	}
+
+	/**
+	 * Reads one byte from the acquired frame through the RAM mailbox.
+	 * Inspect the returned result before using value; only valid acquired indices succeed.
+	 */
 	override fn TryRead(index: int, value: out byte) EthernetResult
 	{
 		var answer = Execute(3, index)
 		value = readValue
 		return answer
 	}
+
 	// Native on-chip RAM has no hardware error indication or ECC in this backend.
-	override fn HasReceiveError() bool { return false }
-	override fn TryAcknowledgeReceiveError() EthernetResult { return EthernetResult.NotReady }
+
+	/**
+	 * Returns false: this native RAM backend has no hardware error or ECC indication.
+	 */
+	override fn HasReceiveError() bool
+	{
+		return false
+	}
+
+	/**
+	 * Returns NotReady because this backend does not expose a pending RAM error.
+	 */
+	override fn TryAcknowledgeReceiveError() EthernetResult
+	{
+		return EthernetResult.NotReady
+	}
+
+	/**
+	 * Returns a snapshot of the cumulative count for the requested discard reason.
+	 */
 	override fn GetDiscardCount(reason: EthernetReceiveDiscard) uint
 	{
-		if (reason == EthernetReceiveDiscard.BufferFull) { return counters[0] }
-		if (reason == EthernetReceiveDiscard.PhysicalError) { return counters[1] }
-		if (reason == EthernetReceiveDiscard.InvalidLength) { return counters[2] }
-		if (reason == EthernetReceiveDiscard.BadFcs) { return counters[3] }
-		if (reason == EthernetReceiveDiscard.UnsupportedFrame) { return counters[4] }
+		if (reason == EthernetReceiveDiscard.BufferFull) {
+			return counters[0]
+		}
+
+		if (reason == EthernetReceiveDiscard.PhysicalError) {
+			return counters[1]
+		}
+
+		if (reason == EthernetReceiveDiscard.InvalidLength) {
+			return counters[2]
+		}
+
+		if (reason == EthernetReceiveDiscard.BadFcs) {
+			return counters[3]
+		}
+
+		if (reason == EthernetReceiveDiscard.UnsupportedFrame) {
+			return counters[4]
+		}
+
 		return counters[5]
 	}
 
+	/**
+	 * Owns receive admission, frame validation and slot ownership at each clock edge.
+	 * Frames arriving while storage is occupied are discarded without backpressure.
+	 */
 	process Tick()
 	{
-		state Run {
+		state {
 			writePending = false
 			var typeSupported = EthernetCrc.SupportedType(typeHigh, typeLow)
 			// Admission uses ownership at frame start, before same-edge API release.
@@ -109,54 +213,96 @@ component EthernetReceiver<CAPACITY: int = 1514, PROMISCUOUS: bool = false> : IE
 				broadcast = true
 				rate = link.speed
 			}
+
 			if (active) {
 				physicalError = physicalError || media.rxError || !link.ready || rate != link.speed
+
 				if (media.rxValid && !dropBusy) {
 					if (!dataPhase) {
-						if (media.rxData == 0x55 && preamble < 7) { preamble++ }
-						elif (media.rxData == 0xD5) { dataPhase = true }
-						else { physicalError = true }
+						if (media.rxData == 0x55 && preamble < 7) {
+							preamble++
+						} elif (media.rxData == 0xD5) {
+							dataPhase = true
+						} else {
+							physicalError = true
+						}
 					} else {
 						crc = EthernetCrc.Update(crc, media.rxData)
-						if (count >= 4 && ((count as uint) as int) - 4 < CAPACITY) { writePending = true; writeAddress = (((count as uint) as int) - 4) as logic[ADDRESS_BITS]; writeByte = (tail & 0xFF) as byte }
+
+						if (count >= 4 && ((count as uint) as int) - 4 < CAPACITY) {
+							writePending = true;
+							writeAddress = (((count as uint) as int) - 4) as logic[ADDRESS_BITS];
+							writeByte = (tail & 0xFF) as byte
+						}
+
 						tail = (tail >> 8) | (((media.rxData as uint) << 24) as logic[32])
+
 						if (count < 6) {
 							localMatch = localMatch && media.rxData == localMac[(count as uint) as int]
 							broadcast = broadcast && media.rxData == 0xFF
 						}
-						if (count == 12) { typeHigh = media.rxData }
-						if (count == 13) { typeLow = media.rxData }
-						if (count < ((CAPACITY + 5) as logic[COUNT_BITS])) { count++ }
+
+						if (count == 12) {
+							typeHigh = media.rxData
+						}
+
+						if (count == 13) {
+							typeLow = media.rxData
+						}
+
+						if (count < ((CAPACITY + 5) as logic[COUNT_BITS])) {
+							count++
+						}
 					}
 				}
+
 				if (media.rxEnd || !link.ready || rate != link.speed) {
 					var reason = -1
-					if (dropBusy) { reason = 0 }
-					elif (physicalError || !dataPhase) { reason = 1 }
-					elif (count < 64 || count > ((CAPACITY + 4) as logic[COUNT_BITS])) { reason = 2 }
-					elif (crc != 0xDEBB20E3) { reason = 3 }
-					elif (!typeSupported) { reason = 4 }
-					elif (!PROMISCUOUS && !localMatch && !broadcast) { reason = 5 }
+
+					if (dropBusy) {
+						reason = 0
+					} elif (physicalError || !dataPhase) {
+						reason = 1
+					} elif (count < 64 || count > ((CAPACITY + 4) as logic[COUNT_BITS])) {
+						reason = 2
+					} elif (crc != 0xDEBB20E3) {
+						reason = 3
+					} elif (!typeSupported) {
+						reason = 4
+					} elif (!PROMISCUOUS && !localMatch && !broadcast) {
+						reason = 5
+					}
+
 					if (reason >= 0) {
-						if (counters[reason] != 0xFFFFFFFF) { counters[reason] = counters[reason] + 1 }
+						if (counters[reason] != 0xFFFFFFFF) {
+							counters[reason] = counters[reason] + 1
+						}
 					} else {
 						published = true
 						length = (((count as uint) as int) - 4) as logic[LENGTH_BITS]
 					}
+
 					active = false
 				}
 			}
 
 			if (readPending > 0) {
 				readPending--
-				if (readPending == 0) { readValue = ram.readData; completed = request }
+
+				if (readPending == 0) {
+					readValue = ram.readData;
+					completed = request
+				}
 			} elif (request != completed) {
 				result = EthernetResult.Invalid
 				readValue = 0
+
 				if (command == 1) {
 					result = EthernetResult.NotReady
-					if (acquired) { result = EthernetResult.Busy }
-					elif (published) {
+
+					if (acquired) {
+						result = EthernetResult.Busy
+					} elif (published) {
 						published = false
 						acquired = true
 						result = EthernetResult.Success
@@ -169,19 +315,28 @@ component EthernetReceiver<CAPACITY: int = 1514, PROMISCUOUS: bool = false> : IE
 					readPending = 2
 					result = EthernetResult.Success
 				}
-				if (readPending == 0) { completed = request }
+
+				if (readPending == 0) {
+					completed = request
+				}
 			}
-			goto Run
 		}
 	}
 
 	// Acquired frames exclude receive writes for the whole next wire event.
+
+	/**
+	 * Connects pending frame writes and scheduled byte reads to the owned RAM.
+	 */
 	process MemoryCommands[]()
 	{
 		ram.enable = writePending || readPending > 0
 		ram.writeEnable = writePending
 		ram.writeData = writeByte
 		ram.address = readAddress
-		if (writePending) { ram.address = writeAddress }
+
+		if (writePending) {
+			ram.address = writeAddress
+		}
 	}
 }

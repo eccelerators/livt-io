@@ -7,7 +7,25 @@ can depend on `Livt.IO` instead of separate `Ram` or `Uart` packages.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes and migration details.
 
-Version 1.8.3 provides the following hardware components and contracts:
+The [endpoint protocol contracts](docs/cdc-contracts.md) in
+`Livt.IO.Cdc` describe levels, toggle events, handshakes and streams. These require
+a compiler with asynchronous-context and endpoint-protocol support. External scalar levels support automatic `sync` and
+the explicit `Livt.IO.Cdc.LevelSynchronizer<STAGES>` adapter.
+`Livt.IO.Cdc.ResetSynchronizer<STAGES, POLARITY, ASSERTION_MODE>`
+conditions an external reset independently of downstream register reset style.
+`Livt.IO.Cdc.ToggleSynchronizer<MIN_SPACING>` observes toggle-encoded events as
+destination-cycle pulses, using the same implementation as direct event `sync`.
+`Livt.IO.Cdc.HandshakeSynchronizer<T>` transfers one held payload with
+acknowledgement; `Livt.IO.Cdc.StreamSynchronizer<T, CAPACITY, STORAGE>` buffers
+ordered ready/valid traffic using `Livt.Collections.AsyncFifo`. Both take explicit
+write/read contexts and cycle-level signal ports. Whole-interface automatic
+`sync` remains unsupported: instantiate these adapters explicitly.
+For custom Livt or opaque HDL implementations, see
+[Custom crossing components](docs/custom-cdc.md).
+Start with [Synchronization examples](docs/cdc-examples.md) to choose an adapter
+and find its wiring example and transfer requirements.
+
+Version 1.9.0 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -51,11 +69,20 @@ Version 1.8.3 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.8.3"
+"Livt.IO" = "1.9.0"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
 should depend on `Livt.IO`; `Livt.IO` supersedes the standalone `Ram` and `Uart` packages for new code.
+
+## New in 1.9.0
+
+`Livt.IO.Cdc` provides level, reset, toggle-event, handshake and stream
+synchronization components. Context annotations preserve signal origins through
+component boundaries; protocol contracts make sampling, acknowledgement and
+backpressure requirements explicit. Use a standard adapter or provide a custom
+implementation behind the same interface. This release uses
+`Livt.Collections 1.4.5` and includes the CDC guides in published packages.
 
 ## New in 1.8.3
 
@@ -68,7 +95,7 @@ coverage alongside the existing 10/100 Mb/s loopback and abort tests. See
 
 ## Buffered UART admission
 
-Buffered UARTs use `Livt.Collections 1.4.4` for aligned FIFO requests and
+Buffered UARTs use `Livt.Collections 1.4.5` for aligned FIFO requests and
 acceptance. An empty transmit queue accepts a byte even when launch permission
 is blocked; a full queue rejects new bytes until space is available. Acceptance
 means the byte has entered the queue, not that its serial frame has completed.
@@ -258,7 +285,7 @@ compiler one common implementation contract. The wrappers delegate scheduled
 methods with `IBufferedUart by buffered`. Applications can hold an `IBufferedUart`
 reference when substitution is useful, or use a concrete component type directly.
 `Uart` remains available for custom unbuffered compositions. The shared FIFO
-dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.4`.
+dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.5`.
 
 - `TryTransmit(data) bool` reports FIFO acceptance, not wire completion.
 - `TryReceive(data: out byte) bool` atomically removes a byte. Failure assigns

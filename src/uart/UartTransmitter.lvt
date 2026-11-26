@@ -7,13 +7,15 @@ namespace Livt.IO
  * transmission of `tx_byte`, `tx_active` remains high while the frame
  * is in flight, and `tx_done` pulses for one cycle on completion.
  */
-component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
+component UartTransmitter<
+	DATA_BITS: UartDataBits = UartDataBits.Eight,
 	PARITY: UartParity = UartParity.None,
 	STOP_BITS: UartStopBits = UartStopBits.One,
-	BAUD: Frequency = 115200Hz>
+	BAUD: Frequency = 115200Hz
+>
 {
 	// Compile-time bit timing and the minimum width of the bit-period counter.
-	const TICKS_PER_BIT: uint = this.context.TicksPer(BAUD)
+	const TICKS_PER_BIT: uint = context.TicksPer(BAUD)
 	const CLOCK_COUNT_BITS: int = Bits.RequiredFor(TICKS_PER_BIT - 1)
 
 	// Launch request and payload captured when the transmitter is idle.
@@ -52,7 +54,7 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 	 */
 	process DriveTx[]()
 	{
-		this.tx = ~this.txLow
+		tx = ~txLow
 	}
 
 	/**
@@ -66,15 +68,15 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		var parity: logic = 0b0
 
 		state Idle {
-			this.tx_active = 0
-			this.txLow = 0
-			this.tx_done = 0
+			tx_active = 0
+			txLow = 0
+			tx_done = 0
 			clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
 			bit_index = 0
 			parity = 0b0
 
-			if (this.tx_dv) {
-				tx_data = this.tx_byte
+			if (tx_dv) {
+				tx_data = tx_byte
 				goto StartBit
 			} else {
 				goto Idle
@@ -82,8 +84,8 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		}
 
 		state StartBit {
-			this.tx_active = 1
-			this.txLow = 1
+			tx_active = 1
+			txLow = 1
 
 			if ((clock_count as uint) < TICKS_PER_BIT - 1) {
 				clock_count = (((clock_count as uint) + 1) as int) as logic[CLOCK_COUNT_BITS]
@@ -95,7 +97,7 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		}
 
 		state DataBits {
-			this.txLow = ~tx_data[bit_index as uint]
+			txLow = ~tx_data[bit_index as uint]
 
 			if ((clock_count as uint) < TICKS_PER_BIT - 1) {
 				clock_count = (((clock_count as uint) + 1) as int) as logic[CLOCK_COUNT_BITS]
@@ -166,9 +168,9 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		static if (PARITY != UartParity.None) {
 			state ParityBit {
 				static if (PARITY == UartParity.Even) {
-					this.txLow = ~parity
+					txLow = ~parity
 				} else {
-					this.txLow = parity
+					txLow = parity
 				}
 
 				if ((clock_count as uint) < TICKS_PER_BIT - 1) {
@@ -182,7 +184,7 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 		}
 
 		state StopBit {
-			this.txLow = 0
+			txLow = 0
 
 			if ((clock_count as uint) < TICKS_PER_BIT - 1) {
 				clock_count = (((clock_count as uint) + 1) as int) as logic[CLOCK_COUNT_BITS]
@@ -193,7 +195,7 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 				static if (STOP_BITS == UartStopBits.Two) {
 					goto SecondStopBit
 				} else {
-					this.tx_done = 1
+					tx_done = 1
 					goto Cleanup
 				}
 			}
@@ -201,14 +203,14 @@ component UartTransmitter<DATA_BITS: UartDataBits = UartDataBits.Eight,
 
 		static if (STOP_BITS == UartStopBits.Two) {
 			state SecondStopBit {
-				this.txLow = 0
+				txLow = 0
 
 				if ((clock_count as uint) < TICKS_PER_BIT - 1) {
 					clock_count = (((clock_count as uint) + 1) as int) as logic[CLOCK_COUNT_BITS]
 					goto SecondStopBit
 				} else {
 					clock_count = (0 as uint) as logic[CLOCK_COUNT_BITS]
-					this.tx_done = 1
+					tx_done = 1
 					goto Cleanup
 				}
 			}

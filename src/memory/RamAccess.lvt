@@ -9,8 +9,13 @@ namespace Livt.IO
  * ADDRESS must represent every index as an unsigned value of at most 32 bits.
  * The provider must be exclusively owned by this access adapter.
  */
-component RamAccess<T, ADDRESS, ELEMENT_COUNT: int,
-	STORAGE: ISynchronousRam<T, ADDRESS, RamGeometry<ELEMENT_COUNT>>> : IRam<T>
+component RamAccess<
+	T,
+	ADDRESS,
+	ELEMENT_COUNT: int,
+	STORAGE: ISynchronousRam<T, ADDRESS, RamGeometry<ELEMENT_COUNT>>
+> :
+	IRam<T>
 {
 	// Compile-time element geometry, shared with the provider constraint.
 	static assert ELEMENT_COUNT > 0, "RAM capacity must be positive"
@@ -67,8 +72,7 @@ component RamAccess<T, ADDRESS, ELEMENT_COUNT: int,
 		}
 
 		while (readCompleted != readRequest) {
-			state {
-			}
+			state {}
 		}
 
 		return response
@@ -90,8 +94,7 @@ component RamAccess<T, ADDRESS, ELEMENT_COUNT: int,
 		}
 
 		while (writeCompleted != writeRequest) {
-			state {
-			}
+			state {}
 		}
 	}
 
@@ -102,13 +105,13 @@ component RamAccess<T, ADDRESS, ELEMENT_COUNT: int,
 	{
 		issueRead = !readInFlight && readRequest != readCompleted && (writeRequest == writeCompleted || lastWasWrite)
 		issueWrite = !readInFlight && writeRequest != writeCompleted && !issueRead
-		this.storage.enable = issueRead || issueWrite
-		this.storage.writeEnable = issueWrite
-		this.storage.address = readAddress
-		this.storage.writeData = payload
+		storage.enable = issueRead || issueWrite
+		storage.writeEnable = issueWrite
+		storage.address = readAddress
+		storage.writeData = payload
 
 		if (issueWrite) {
-			this.storage.address = writeAddress
+			storage.address = writeAddress
 		}
 	}
 
@@ -117,9 +120,9 @@ component RamAccess<T, ADDRESS, ELEMENT_COUNT: int,
 	 */
 	process Complete()
 	{
-		state Tick {
+		state {
 			if (readInFlight) {
-				response = this.storage.readData
+				response = storage.readData
 				readCompleted = readRequest
 				readInFlight = false
 			} elif (issueRead) {
@@ -129,8 +132,6 @@ component RamAccess<T, ADDRESS, ELEMENT_COUNT: int,
 				writeCompleted = writeRequest
 				lastWasWrite = true
 			}
-
-			goto Tick
 		}
 	}
 }

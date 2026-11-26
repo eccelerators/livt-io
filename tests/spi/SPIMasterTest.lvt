@@ -48,15 +48,15 @@ component SPIMasterTestBus : SPIBus
 	 */
 	new()
 	{
-		this.responseByte = 0x00
-		this.capturedByte = 0x00
-		this.capturedByteCount = 0
-		this.risingEdges = 0
-		this.selectEdges = 0
-		this.deselectEdges = 0
-		this.clockEdgeCount = 0
-		this.deselectHoldTicks = 0
-		this.miso = 0b0
+		responseByte = 0x00
+		capturedByte = 0x00
+		capturedByteCount = 0
+		risingEdges = 0
+		selectEdges = 0
+		deselectEdges = 0
+		clockEdgeCount = 0
+		deselectHoldTicks = 0
+		miso = 0b0
 	}
 
 	/**
@@ -64,7 +64,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn SetResponseByte(value: byte)
 	{
-		this.responseByte = value
+		responseByte = value
 	}
 
 	/**
@@ -72,7 +72,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetCapturedByte() byte
 	{
-		return this.capturedByte
+		return capturedByte
 	}
 
 	/**
@@ -80,7 +80,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetCapturedByteCount() int
 	{
-		return this.capturedByteCount
+		return capturedByteCount
 	}
 
 	/**
@@ -88,11 +88,11 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetCapturedByteAt(index: int) byte
 	{
-		if (index < 0 || index >= this.capturedByteCount) {
+		if (index < 0 || index >= capturedByteCount) {
 			return 0x00
 		}
 
-		return this.capturedBytes[index]
+		return capturedBytes[index]
 	}
 
 	/**
@@ -100,7 +100,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetRisingEdges() int
 	{
-		return this.risingEdges
+		return risingEdges
 	}
 
 	/**
@@ -108,7 +108,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetSelectEdges() int
 	{
-		return this.selectEdges
+		return selectEdges
 	}
 
 	/**
@@ -116,7 +116,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetDeselectEdges() int
 	{
-		return this.deselectEdges
+		return deselectEdges
 	}
 
 	/**
@@ -124,7 +124,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn IsClockHigh() bool
 	{
-		return this.sclk == 0b1
+		return sclk == 0b1
 	}
 
 	/**
@@ -132,7 +132,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn IsChipSelected() bool
 	{
-		return this.chip_select_n == 0b0
+		return chip_select_n == 0b0
 	}
 
 	/**
@@ -140,7 +140,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetClockEdgeCount() int
 	{
-		return this.clockEdgeCount
+		return clockEdgeCount
 	}
 
 	/**
@@ -149,11 +149,11 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetClockEdgeInterval(index: int) int
 	{
-		if (index < 0 || index >= this.clockEdgeCount) {
+		if (index < 0 || index >= clockEdgeCount) {
 			return 0
 		}
 
-		return this.clockEdgeIntervals[index]
+		return clockEdgeIntervals[index]
 	}
 
 	/**
@@ -161,7 +161,7 @@ component SPIMasterTestBus : SPIBus
 	 */
 	public fn GetDeselectHoldTicks() int
 	{
-		return this.deselectHoldTicks
+		return deselectHoldTicks
 	}
 
 	/**
@@ -185,19 +185,19 @@ component SPIMasterTestBus : SPIBus
 		state Sample {
 			elapsedTicks = elapsedTicks + 1
 
-			if (this.chip_select_n == 0b0 && this.sclk == 0b0) {
-				var shiftedResponse = (this.responseByte as int) >> (7 - capturedBits)
+			if (chip_select_n == 0b0 && sclk == 0b0) {
+				var shiftedResponse = (responseByte as int) >> (7 - capturedBits)
 
 				if (shiftedResponse % 2 == 0) {
-					this.miso = 0b0
+					miso = 0b0
 				} else {
-					this.miso = 0b1
+					miso = 0b1
 				}
-			} elif (this.chip_select_n == 0b1) {
-				this.miso = 0b0
+			} elif (chip_select_n == 0b1) {
+				miso = 0b0
 			}
 
-			if (previousChipSelect == 0b1 && this.chip_select_n == 0b0) {
+			if (previousChipSelect == 0b1 && chip_select_n == 0b0) {
 				selectedCount = selectedCount + 1
 				capturedValue = 0
 				capturedBits = 0
@@ -205,26 +205,26 @@ component SPIMasterTestBus : SPIBus
 				recordedClockEdges = 0
 			}
 
-			if (previousChipSelect == 0b0 && this.chip_select_n == 0b1) {
+			if (previousChipSelect == 0b0 && chip_select_n == 0b1) {
 				deselectedCount = deselectedCount + 1
 				recordedDeselectHold = elapsedTicks - previousClockEdgeTick
 			}
 
-			if (this.chip_select_n == 0b0 && previousSclk != this.sclk) {
+			if (chip_select_n == 0b0 && previousSclk != sclk) {
 				var edgeInterval = elapsedTicks - previousClockEdgeTick
 
 				if (recordedClockEdges < MAX_CLOCK_EDGES) {
-					this.clockEdgeIntervals[recordedClockEdges] = edgeInterval
+					clockEdgeIntervals[recordedClockEdges] = edgeInterval
 					recordedClockEdges = recordedClockEdges + 1
 				}
 
 				previousClockEdgeTick = elapsedTicks
 			}
 
-			if (this.chip_select_n == 0b0 && previousSclk == 0b0 && this.sclk == 0b1) {
+			if (chip_select_n == 0b0 && previousSclk == 0b0 && sclk == 0b1) {
 				capturedValue = capturedValue << 1
 
-				if (this.mosi == 0b1) {
+				if (mosi == 0b1) {
 					capturedValue = capturedValue + 1
 				}
 
@@ -233,10 +233,10 @@ component SPIMasterTestBus : SPIBus
 
 				if (capturedBits == 8) {
 					var completedByte = capturedValue as byte
-					this.capturedByte = completedByte
+					capturedByte = completedByte
 
 					if (totalCapturedBytes < MAX_CAPTURED_BYTES) {
-						this.capturedBytes[totalCapturedBytes] = completedByte
+						capturedBytes[totalCapturedBytes] = completedByte
 						totalCapturedBytes = totalCapturedBytes + 1
 					}
 
@@ -245,14 +245,14 @@ component SPIMasterTestBus : SPIBus
 				}
 			}
 
-			this.risingEdges = edgeCount
-			this.capturedByteCount = totalCapturedBytes
-			this.selectEdges = selectedCount
-			this.deselectEdges = deselectedCount
-			this.clockEdgeCount = recordedClockEdges
-			this.deselectHoldTicks = recordedDeselectHold
-			previousSclk = this.sclk
-			previousChipSelect = this.chip_select_n
+			risingEdges = edgeCount
+			capturedByteCount = totalCapturedBytes
+			selectEdges = selectedCount
+			deselectEdges = deselectedCount
+			clockEdgeCount = recordedClockEdges
+			deselectHoldTicks = recordedDeselectHold
+			previousSclk = sclk
+			previousChipSelect = chip_select_n
 			goto Sample
 		}
 	}
@@ -276,8 +276,8 @@ component SPIMasterTest
 	 */
 	new()
 	{
-		this.bus = new SPIMasterTestBus()
-		this.master = new SPIMaster(this.bus)
+		bus = new SPIMasterTestBus()
+		master = new SPIMaster(bus)
 	}
 
 	/**
@@ -285,13 +285,11 @@ component SPIMasterTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 
-		state {
-		}
+		state {}
 	}
 
 	/**
@@ -299,9 +297,9 @@ component SPIMasterTest
 	 */
 	fn SelectDevice()
 	{
-		assert this.master.BeginSelect() == true
-		this.WaitForCommand()
-		assert this.master.IsSelected() == true
+		assert master.BeginSelect() == true
+		WaitForCommand()
+		assert master.IsSelected() == true
 	}
 
 	/**
@@ -309,9 +307,9 @@ component SPIMasterTest
 	 */
 	fn DeselectDevice()
 	{
-		assert this.master.BeginDeselect() == true
-		this.WaitForCommand()
-		assert this.master.IsSelected() == false
+		assert master.BeginDeselect() == true
+		WaitForCommand()
+		assert master.IsSelected() == false
 	}
 
 	/**
@@ -319,9 +317,9 @@ component SPIMasterTest
 	 */
 	fn TransferByte(value: byte) byte
 	{
-		assert this.master.BeginTransfer(value) == true
-		this.WaitForCommand()
-		return this.master.GetReceivedByte()
+		assert master.BeginTransfer(value) == true
+		WaitForCommand()
+		return master.GetReceivedByte()
 	}
 
 	/**
@@ -329,8 +327,8 @@ component SPIMasterTest
 	 */
 	fn AssertClockTiming(expectedHalfPeriod: int)
 	{
-		assert this.bus.GetClockEdgeCount() == 16
-		assert this.bus.GetClockEdgeInterval(0) >= expectedHalfPeriod
+		assert bus.GetClockEdgeCount() == 16
+		assert bus.GetClockEdgeInterval(0) >= expectedHalfPeriod
 
 		for (var edgeIndex = 1; edgeIndex < 16; edgeIndex++) {
 			// Low phases include two controller cycles for advancing and driving MOSI.
@@ -340,7 +338,7 @@ component SPIMasterTest
 				expectedInterval = expectedInterval + 2
 			}
 
-			assert this.bus.GetClockEdgeInterval(edgeIndex) == expectedInterval
+			assert bus.GetClockEdgeInterval(edgeIndex) == expectedInterval
 		}
 	}
 
@@ -350,7 +348,7 @@ component SPIMasterTest
 	@Test
 	fn TestContextDerivesConservativeTiming()
 	{
-		assert this.master.HalfPeriodTicks() == 0n5
+		assert master.HalfPeriodTicks() == 0n5
 	}
 
 	/**
@@ -359,32 +357,32 @@ component SPIMasterTest
 	@Test
 	fn TestIdleAndTransactionSelection()
 	{
-		assert this.bus.IsClockHigh() == false
-		assert this.bus.IsChipSelected() == false
-		assert this.master.HasResult() == false
-		assert this.master.GetReceivedByte() == 0x00
-		assert this.master.BeginDeselect() == false
-		assert this.master.BeginTransfer(0x55) == false
-		var selectEdgesBefore = this.bus.GetSelectEdges()
-		assert this.master.BeginSelect() == true
-		assert this.master.BeginSelect() == false
-		this.WaitForCommand()
-		assert this.bus.IsChipSelected() == true
-		assert this.bus.IsClockHigh() == false
-		assert this.bus.GetSelectEdges() == selectEdgesBefore + 1
-		assert this.master.IsSelected() == true
-		assert this.master.HasResult() == true
-		assert this.master.BeginSelect() == false
-		this.master.ClearResult()
-		assert this.master.HasResult() == false
-		var deselectEdgesBefore = this.bus.GetDeselectEdges()
-		assert this.master.BeginDeselect() == true
-		assert this.master.BeginDeselect() == false
-		this.WaitForCommand()
-		assert this.master.IsSelected() == false
-		assert this.master.HasResult() == true
-		assert this.bus.IsChipSelected() == false
-		assert this.bus.GetDeselectEdges() == deselectEdgesBefore + 1
+		assert bus.IsClockHigh() == false
+		assert bus.IsChipSelected() == false
+		assert master.HasResult() == false
+		assert master.GetReceivedByte() == 0x00
+		assert master.BeginDeselect() == false
+		assert master.BeginTransfer(0x55) == false
+		var selectEdgesBefore = bus.GetSelectEdges()
+		assert master.BeginSelect() == true
+		assert master.BeginSelect() == false
+		WaitForCommand()
+		assert bus.IsChipSelected() == true
+		assert bus.IsClockHigh() == false
+		assert bus.GetSelectEdges() == selectEdgesBefore + 1
+		assert master.IsSelected() == true
+		assert master.HasResult() == true
+		assert master.BeginSelect() == false
+		master.ClearResult()
+		assert master.HasResult() == false
+		var deselectEdgesBefore = bus.GetDeselectEdges()
+		assert master.BeginDeselect() == true
+		assert master.BeginDeselect() == false
+		WaitForCommand()
+		assert master.IsSelected() == false
+		assert master.HasResult() == true
+		assert bus.IsChipSelected() == false
+		assert bus.GetDeselectEdges() == deselectEdgesBefore + 1
 	}
 
 	/**
@@ -393,18 +391,18 @@ component SPIMasterTest
 	@Test
 	fn TestTransferIsFullDuplexAndMostSignificantBitFirst()
 	{
-		this.SelectDevice()
-		this.bus.SetResponseByte(0x3C)
-		assert this.master.BeginTransfer(0xA5) == true
-		assert this.master.BeginTransfer(0x00) == false
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		assert this.master.GetReceivedByte() == 0x3C
-		assert this.bus.GetCapturedByte() == 0xA5
-		assert this.bus.GetRisingEdges() == 8
-		assert this.master.IsSelected() == true
-		assert this.bus.IsClockHigh() == false
-		this.DeselectDevice()
+		SelectDevice()
+		bus.SetResponseByte(0x3C)
+		assert master.BeginTransfer(0xA5) == true
+		assert master.BeginTransfer(0x00) == false
+		WaitForCommand()
+		assert master.HasResult() == true
+		assert master.GetReceivedByte() == 0x3C
+		assert bus.GetCapturedByte() == 0xA5
+		assert bus.GetRisingEdges() == 8
+		assert master.IsSelected() == true
+		assert bus.IsClockHigh() == false
+		DeselectDevice()
 	}
 
 	/**
@@ -413,11 +411,11 @@ component SPIMasterTest
 	@Test
 	fn TestWaveformTimingAtOneHundredMegahertz()
 	{
-		this.SelectDevice()
-		this.TransferByte(0xA5)
-		this.AssertClockTiming(5)
-		this.DeselectDevice()
-		assert this.bus.GetDeselectHoldTicks() >= 5
+		SelectDevice()
+		TransferByte(0xA5)
+		AssertClockTiming(5)
+		DeselectDevice()
+		assert bus.GetDeselectHoldTicks() >= 5
 	}
 
 	/**
@@ -426,24 +424,24 @@ component SPIMasterTest
 	@Test
 	fn TestConsecutiveTransfersKeepChipSelectAsserted()
 	{
-		this.SelectDevice()
-		var selectEdgesAfterSelection = this.bus.GetSelectEdges()
-		var risingEdgesBefore = this.bus.GetRisingEdges()
-		this.bus.SetResponseByte(0xFF)
-		assert this.master.BeginTransfer(0x03) == true
-		this.WaitForCommand()
-		assert this.master.GetReceivedByte() == 0xFF
-		this.master.ClearResult()
-		assert this.master.HasResult() == false
-		this.bus.SetResponseByte(0x5A)
-		assert this.master.BeginTransfer(0x00) == true
-		this.WaitForCommand()
-		assert this.master.GetReceivedByte() == 0x5A
-		assert this.bus.GetCapturedByte() == 0x00
-		assert this.bus.GetRisingEdges() == risingEdgesBefore + 16
-		assert this.bus.GetSelectEdges() == selectEdgesAfterSelection
-		assert this.master.IsSelected() == true
-		this.DeselectDevice()
+		SelectDevice()
+		var selectEdgesAfterSelection = bus.GetSelectEdges()
+		var risingEdgesBefore = bus.GetRisingEdges()
+		bus.SetResponseByte(0xFF)
+		assert master.BeginTransfer(0x03) == true
+		WaitForCommand()
+		assert master.GetReceivedByte() == 0xFF
+		master.ClearResult()
+		assert master.HasResult() == false
+		bus.SetResponseByte(0x5A)
+		assert master.BeginTransfer(0x00) == true
+		WaitForCommand()
+		assert master.GetReceivedByte() == 0x5A
+		assert bus.GetCapturedByte() == 0x00
+		assert bus.GetRisingEdges() == risingEdgesBefore + 16
+		assert bus.GetSelectEdges() == selectEdgesAfterSelection
+		assert master.IsSelected() == true
+		DeselectDevice()
 	}
 
 	/**
@@ -452,29 +450,29 @@ component SPIMasterTest
 	@Test
 	fn TestFlashReadSequenceUsesOneContinuousTransaction()
 	{
-		this.SelectDevice()
-		var capturedBefore = this.bus.GetCapturedByteCount()
-		var selectEdgesAfterSelection = this.bus.GetSelectEdges()
-		this.bus.SetResponseByte(0x00)
-		this.TransferByte(0x03)
-		this.TransferByte(0x12)
-		this.TransferByte(0x34)
-		this.TransferByte(0x40)
-		this.bus.SetResponseByte(0xDE)
-		var firstData = this.TransferByte(0x00)
-		this.bus.SetResponseByte(0xAD)
-		var secondData = this.TransferByte(0x00)
+		SelectDevice()
+		var capturedBefore = bus.GetCapturedByteCount()
+		var selectEdgesAfterSelection = bus.GetSelectEdges()
+		bus.SetResponseByte(0x00)
+		TransferByte(0x03)
+		TransferByte(0x12)
+		TransferByte(0x34)
+		TransferByte(0x40)
+		bus.SetResponseByte(0xDE)
+		var firstData = TransferByte(0x00)
+		bus.SetResponseByte(0xAD)
+		var secondData = TransferByte(0x00)
 		assert firstData == 0xDE
 		assert secondData == 0xAD
-		assert this.bus.GetCapturedByteCount() == capturedBefore + 6
-		assert this.bus.GetCapturedByteAt(capturedBefore) == 0x03
-		assert this.bus.GetCapturedByteAt(capturedBefore + 1) == 0x12
-		assert this.bus.GetCapturedByteAt(capturedBefore + 2) == 0x34
-		assert this.bus.GetCapturedByteAt(capturedBefore + 3) == 0x40
-		assert this.bus.GetCapturedByteAt(capturedBefore + 4) == 0x00
-		assert this.bus.GetCapturedByteAt(capturedBefore + 5) == 0x00
-		assert this.bus.GetSelectEdges() == selectEdgesAfterSelection
-		this.DeselectDevice()
+		assert bus.GetCapturedByteCount() == capturedBefore + 6
+		assert bus.GetCapturedByteAt(capturedBefore) == 0x03
+		assert bus.GetCapturedByteAt(capturedBefore + 1) == 0x12
+		assert bus.GetCapturedByteAt(capturedBefore + 2) == 0x34
+		assert bus.GetCapturedByteAt(capturedBefore + 3) == 0x40
+		assert bus.GetCapturedByteAt(capturedBefore + 4) == 0x00
+		assert bus.GetCapturedByteAt(capturedBefore + 5) == 0x00
+		assert bus.GetSelectEdges() == selectEdgesAfterSelection
+		DeselectDevice()
 	}
 }
 
@@ -496,8 +494,8 @@ component SPIMasterSlowContextTest
 	 */
 	new()
 	{
-		this.bus = new SPIMasterTestBus()
-		this.master = new SPIMaster(this.bus)
+		bus = new SPIMasterTestBus()
+		master = new SPIMaster(bus)
 	}
 
 	/**
@@ -505,13 +503,11 @@ component SPIMasterSlowContextTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 
-		state {
-		}
+		state {}
 	}
 
 	/**
@@ -520,13 +516,13 @@ component SPIMasterSlowContextTest
 	@Test
 	fn TestHalfPeriodRoundsUpInSlowerContext()
 	{
-		assert this.master.HalfPeriodTicks() == 0n3
-		assert this.master.BeginSelect() == true
-		this.WaitForCommand()
-		assert this.master.BeginTransfer(0xA5) == true
-		this.WaitForCommand()
-		assert this.bus.GetClockEdgeCount() == 16
-		assert this.bus.GetClockEdgeInterval(0) >= 3
+		assert master.HalfPeriodTicks() == 0n3
+		assert master.BeginSelect() == true
+		WaitForCommand()
+		assert master.BeginTransfer(0xA5) == true
+		WaitForCommand()
+		assert bus.GetClockEdgeCount() == 16
+		assert bus.GetClockEdgeInterval(0) >= 3
 
 		for (var edgeIndex = 1; edgeIndex < 16; edgeIndex++) {
 			// Low phases include two controller cycles for advancing and driving MOSI.
@@ -536,12 +532,12 @@ component SPIMasterSlowContextTest
 				expectedInterval = expectedInterval + 2
 			}
 
-			assert this.bus.GetClockEdgeInterval(edgeIndex) == expectedInterval
+			assert bus.GetClockEdgeInterval(edgeIndex) == expectedInterval
 		}
 
-		assert this.master.BeginDeselect() == true
-		this.WaitForCommand()
-		assert this.bus.GetDeselectHoldTicks() >= 3
+		assert master.BeginDeselect() == true
+		WaitForCommand()
+		assert bus.GetDeselectHoldTicks() >= 3
 	}
 }
 
@@ -563,8 +559,8 @@ component SPIMasterConfiguredTimingTest
 	 */
 	new()
 	{
-		this.bus = new SPIMasterTestBus()
-		this.master = new SPIMaster(this.bus, 100ns)
+		bus = new SPIMasterTestBus()
+		master = new SPIMaster(bus, 100ns)
 	}
 
 	/**
@@ -572,13 +568,11 @@ component SPIMasterConfiguredTimingTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 
-		state {
-		}
+		state {}
 	}
 
 	/**
@@ -587,16 +581,16 @@ component SPIMasterConfiguredTimingTest
 	@Test
 	fn TestConfiguredHalfPeriodControlsTransfers()
 	{
-		assert this.master.HalfPeriodTicks() == 0n5
-		assert this.master.BeginSelect() == true
-		this.WaitForCommand()
-		this.bus.SetResponseByte(0x3C)
-		assert this.master.BeginTransfer(0xA5) == true
-		this.WaitForCommand()
-		assert this.master.GetReceivedByte() == 0x3C
-		assert this.bus.GetCapturedByteAt(0) == 0xA5
-		assert this.bus.GetClockEdgeCount() == 16
-		assert this.bus.GetClockEdgeInterval(0) >= 5
+		assert master.HalfPeriodTicks() == 0n5
+		assert master.BeginSelect() == true
+		WaitForCommand()
+		bus.SetResponseByte(0x3C)
+		assert master.BeginTransfer(0xA5) == true
+		WaitForCommand()
+		assert master.GetReceivedByte() == 0x3C
+		assert bus.GetCapturedByteAt(0) == 0xA5
+		assert bus.GetClockEdgeCount() == 16
+		assert bus.GetClockEdgeInterval(0) >= 5
 
 		for (var edgeIndex = 1; edgeIndex < 16; edgeIndex++) {
 			// Low phases include two controller cycles for advancing and driving MOSI.
@@ -606,11 +600,11 @@ component SPIMasterConfiguredTimingTest
 				expectedInterval = expectedInterval + 2
 			}
 
-			assert this.bus.GetClockEdgeInterval(edgeIndex) == expectedInterval
+			assert bus.GetClockEdgeInterval(edgeIndex) == expectedInterval
 		}
 
-		assert this.master.BeginDeselect() == true
-		this.WaitForCommand()
-		assert this.bus.GetDeselectHoldTicks() >= 5
+		assert master.BeginDeselect() == true
+		WaitForCommand()
+		assert bus.GetDeselectHoldTicks() >= 5
 	}
 }

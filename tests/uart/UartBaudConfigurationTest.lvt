@@ -31,11 +31,27 @@ component UartBaudConfigurationTest
 	 */
 	new()
 	{
-		this.uart = new BufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>(this.uartLine, this.uartLine)
-		this.buffered = new BufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>(this.bufferedLine, this.bufferedLine)
-		this.flow = new RtsCtsBufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, (500000Hz + 500000Hz)>(this.flowLine, this.flowLine, this.cts, this.rts)
-		this.flowBuffered = new RtsCtsBufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>(this.flowBufferedLine, this.flowBufferedLine, this.cts, this.bufferedRts)
-		this.loopback = new LoopbackUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>()
+		uart = new BufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>(
+			uartLine,
+			uartLine
+		)
+		buffered = new BufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>(
+			bufferedLine,
+			bufferedLine
+		)
+		flow = new RtsCtsBufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, (500000Hz + 500000Hz)>(
+			flowLine,
+			flowLine,
+			cts,
+			rts
+		)
+		flowBuffered = new RtsCtsBufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>(
+			flowBufferedLine,
+			flowBufferedLine,
+			cts,
+			bufferedRts
+		)
+		loopback = new LoopbackUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, BAUD>()
 	}
 
 	/**
@@ -44,11 +60,11 @@ component UartBaudConfigurationTest
 	@Test
 	fn TestNamedBufferedUartBaud()
 	{
-		assert this.uart.TryTransmit(0x55) == true
+		assert uart.TryTransmit(0x55) == true
 		Simulation.Wait(500)
-		assert this.uart.GetReceiveCount() > 0
+		assert uart.GetReceiveCount() > 0
 		var receivedByte1: byte
-		assert this.uart.TryReceive(receivedByte1) == true
+		assert uart.TryReceive(receivedByte1) == true
 		assert receivedByte1 == 0x55
 	}
 
@@ -58,11 +74,11 @@ component UartBaudConfigurationTest
 	@Test
 	fn TestBufferedUart()
 	{
-		assert this.buffered.TryTransmit(0xA3) == true
+		assert buffered.TryTransmit(0xA3) == true
 		Simulation.Wait(500)
-		assert this.buffered.GetReceiveCount() > 0
+		assert buffered.GetReceiveCount() > 0
 		var receivedByte2: byte
-		assert this.buffered.TryReceive(receivedByte2) == true
+		assert buffered.TryReceive(receivedByte2) == true
 		assert receivedByte2 == 0xA3
 	}
 
@@ -72,11 +88,11 @@ component UartBaudConfigurationTest
 	@Test
 	fn TestFoldedRtsCtsBufferedUartBaud()
 	{
-		assert this.flow.TryTransmit(0x55) == true
+		assert flow.TryTransmit(0x55) == true
 		Simulation.Wait(500)
-		assert this.flow.GetReceiveCount() > 0
+		assert flow.GetReceiveCount() > 0
 		var receivedByte3: byte
-		assert this.flow.TryReceive(receivedByte3) == true
+		assert flow.TryReceive(receivedByte3) == true
 		assert receivedByte3 == 0x55
 	}
 
@@ -86,11 +102,11 @@ component UartBaudConfigurationTest
 	@Test
 	fn TestRtsCtsBufferedUart()
 	{
-		assert this.flowBuffered.TryTransmit(0xA3) == true
+		assert flowBuffered.TryTransmit(0xA3) == true
 		Simulation.Wait(500)
-		assert this.flowBuffered.GetReceiveCount() > 0
+		assert flowBuffered.GetReceiveCount() > 0
 		var receivedByte4: byte
-		assert this.flowBuffered.TryReceive(receivedByte4) == true
+		assert flowBuffered.TryReceive(receivedByte4) == true
 		assert receivedByte4 == 0xA3
 	}
 
@@ -100,11 +116,11 @@ component UartBaudConfigurationTest
 	@Test
 	fn TestLoopbackUart()
 	{
-		assert this.loopback.TryTransmit(0x55) == true
+		assert loopback.TryTransmit(0x55) == true
 		Simulation.Wait(500)
-		assert this.loopback.GetReceiveCount() > 0
+		assert loopback.GetReceiveCount() > 0
 		var receivedByte5: byte
-		assert this.loopback.TryReceive(receivedByte5) == true
+		assert loopback.TryReceive(receivedByte5) == true
 		assert receivedByte5 == 0x55
 	}
 }

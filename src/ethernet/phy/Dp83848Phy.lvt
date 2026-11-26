@@ -99,7 +99,7 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 		this.mdio = mdio
 		this.startupReady = startupReady
 		this.restart = restart
-		POLL_TICKS = this.context.TicksFor(POLL)
+		POLL_TICKS = context.TicksFor(POLL)
 	}
 
 	/**
@@ -107,11 +107,11 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 	 */
 	process Status[]()
 	{
-		this.ready = linked && startupReady && restart == seenRestart
-		this.speed = EthernetSpeed.Unknown
+		ready = linked && startupReady && restart == seenRestart
+		speed = EthernetSpeed.Unknown
 
-		if (this.ready) {
-			this.speed = rate
+		if (ready) {
+			speed = rate
 		}
 	}
 
@@ -129,10 +129,10 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 		var nextRate = EthernetSpeed.Unknown
 
 		state Initialize {
-			this.linked = false
-			this.failed = false
-			this.seenRestart = restart
-			this.stage = 1
+			linked = false
+			failed = false
+			seenRestart = restart
+			stage = 1
 
 			if (!startupReady) {
 				goto Initialize
@@ -143,7 +143,7 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 			goto Failed
 		}
 
-		this.identifier1 = value
+		identifier1 = value
 
 		if (value != EXPECTED_ID1) {
 			goto Failed
@@ -153,13 +153,13 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 			goto Failed
 		}
 
-		this.identifier2 = value
+		identifier2 = value
 
 		if ((value & MODEL_MASK) != EXPECTED_ID2) {
 			goto Failed
 		}
 
-		this.stage = 2
+		stage = 2
 
 		if (mdio.Write(PHY_ADDRESS as byte, BMCR, SOFTWARE_RESET) != EthernetResult.Success) {
 			goto Failed
@@ -197,7 +197,7 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 			goto Failed
 		}
 
-		this.stage = 4
+		stage = 4
 
 		state Poll {}
 
@@ -211,8 +211,8 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 			goto Failed
 		}
 
-		this.bmsr = status
-		this.physicalStatus = physical
+		bmsr = status
+		physicalStatus = physical
 		nextRate = EthernetSpeed.Mbps100
 
 		if ((physical & SPEED_10) != 0) {
@@ -221,17 +221,17 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 
 		// A speed transition revokes readiness for at least one edge.
 		if (rate != nextRate) {
-			this.linked = false
+			linked = false
 		}
 
 		state {}
 
-		this.rate = nextRate
-		this.linked = (status & LINK_NEGOTIATED) == LINK_NEGOTIATED && (physical & PHYSICAL_STATUS_MASK) == PHYSICAL_READY
-		this.stage = 4
+		rate = nextRate
+		linked = (status & LINK_NEGOTIATED) == LINK_NEGOTIATED && (physical & PHYSICAL_STATUS_MASK) == PHYSICAL_READY
+		stage = 4
 
 		if (linked) {
-			this.stage = 5
+			stage = 5
 		}
 
 		ticks = 0
@@ -251,9 +251,9 @@ component Dp83848Phy<PHY_ADDRESS: int = 1, POLL: Time = 10ms> : IEthernetLinkSta
 		goto Poll
 
 		state Failed {
-			this.failed = true
-			this.linked = false
-			this.stage = 6
+			failed = true
+			linked = false
+			stage = 6
 			ticks = 0
 		}
 

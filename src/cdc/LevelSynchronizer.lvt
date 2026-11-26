@@ -1,0 +1,38 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for a persistent asynchronous status level, such as readiness or a switch
+ * position. Use a toggle or handshake for events, and a stream adapter for data.
+ * Continuously samples an asynchronous scalar level in this component's context.
+ * Only the final stage is observed. Reset clears the chain to zero; after reset
+ * a stable level propagates through STAGES destination-clock edges.
+ * Transitions can be missed: this is not an event receiver or debounce filter.
+ */
+component LevelSynchronizer<STAGES: int = 2> : ILevel
+{
+	static assert STAGES >= 2, "A level synchronizer requires at least two stages"
+
+	// Borrowed source-domain identity and its live level input.
+	origin: IAsyncContext
+	@RefContext(origin)
+	@Level(Stages = STAGES)
+	public input: in logic
+
+	/**
+	 * Binds an external asynchronous level to its source-domain identity.
+	 * The owning component supplies the destination clock and reset.
+	 */
+	new(source: IAsyncContext, @RefContext(source) input: in logic)
+	{
+		origin = source
+		this.input = input
+	}
+
+	/**
+	 * Continuously exposes the destination-domain synchronized level.
+	 */
+	process Output[]()
+	{
+		value = sync input
+	}
+}

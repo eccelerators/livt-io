@@ -1,0 +1,10 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use to distribute a conditioned reset within one destination clock domain.
+ * The output is active-high; ResetSynchronizer supplies external conditioning.
+ */
+interface IReset
+{
+	value: out reset
+}

@@ -19,7 +19,11 @@ component BufferedUartPermissionTest
 	 */
 	new()
 	{
-		this.buffered = new BufferedUart<3, 3, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(wire, wire, launchPermission = permission)
+		buffered = new BufferedUart<3, 3, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(
+			wire,
+			wire,
+			launchPermission = permission
+		)
 	}
 
 	/**
@@ -28,32 +32,32 @@ component BufferedUartPermissionTest
 	@Test
 	fn TestGatedLoopback()
 	{
-		assert this.buffered.TryTransmit(0x11) == true
-		assert this.buffered.TryTransmit(0x22) == true
-		assert this.buffered.TryTransmit(0x33) == true
-		assert this.buffered.TryTransmit(0xFF) == false
-		assert this.buffered.IsTransmitting() == false
-		assert this.buffered.HasPendingTransmit() == true
-		assert this.buffered.IsTransmitIdle() == false
+		assert buffered.TryTransmit(0x11) == true
+		assert buffered.TryTransmit(0x22) == true
+		assert buffered.TryTransmit(0x33) == true
+		assert buffered.TryTransmit(0xFF) == false
+		assert buffered.IsTransmitting() == false
+		assert buffered.HasPendingTransmit() == true
+		assert buffered.IsTransmitIdle() == false
 		permission = true
 		Simulation.Wait(4000)
-		assert this.buffered.IsTransmitIdle() == true
-		assert this.buffered.GetReceiveCount() == 3
+		assert buffered.IsTransmitIdle() == true
+		assert buffered.GetReceiveCount() == 3
 		var value: byte
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x11
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x22
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x33
-		assert this.buffered.TryReceive(value) == false
+		assert buffered.TryReceive(value) == false
 		assert value == 0x00
-		assert this.buffered.GetFrameErrorCount() == 0
-		assert this.buffered.GetReceiveOverflowCount() == 0
+		assert buffered.GetFrameErrorCount() == 0
+		assert buffered.GetReceiveOverflowCount() == 0
 		permission = false
-		assert this.buffered.TryTransmit(0x44) == true
-		this.buffered.ClearTransmitBuffer()
-		assert this.buffered.IsTransmitIdle() == true
+		assert buffered.TryTransmit(0x44) == true
+		buffered.ClearTransmitBuffer()
+		assert buffered.IsTransmitIdle() == true
 	}
 
 	/**
@@ -62,29 +66,29 @@ component BufferedUartPermissionTest
 	@Test
 	fn TestReceiveOverflowAndClear()
 	{
-		this.buffered.ClearReceiveBuffer()
-		this.buffered.ClearErrors()
+		buffered.ClearReceiveBuffer()
+		buffered.ClearErrors()
 		permission = true
-		assert this.buffered.TryTransmit(0x41) == true
-		assert this.buffered.TryTransmit(0x42) == true
-		assert this.buffered.TryTransmit(0x43) == true
-		assert this.buffered.TryTransmit(0x44) == true
+		assert buffered.TryTransmit(0x41) == true
+		assert buffered.TryTransmit(0x42) == true
+		assert buffered.TryTransmit(0x43) == true
+		assert buffered.TryTransmit(0x44) == true
 		Simulation.Wait(4500)
-		assert this.buffered.GetReceiveCount() == 3
-		assert this.buffered.GetReceiveOverflowCount() == 1
+		assert buffered.GetReceiveCount() == 3
+		assert buffered.GetReceiveOverflowCount() == 1
 		var value: byte
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x41
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x42
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x43
-		this.buffered.ClearErrors()
-		assert this.buffered.GetReceiveOverflowCount() == 0
-		assert this.buffered.TryTransmit(0x55) == true
+		buffered.ClearErrors()
+		assert buffered.GetReceiveOverflowCount() == 0
+		assert buffered.TryTransmit(0x55) == true
 		Simulation.Wait(1200)
-		this.buffered.ClearReceiveBuffer()
-		assert this.buffered.TryReceive(value) == false
+		buffered.ClearReceiveBuffer()
+		assert buffered.TryReceive(value) == false
 		assert value == 0x00
 	}
 
@@ -94,21 +98,21 @@ component BufferedUartPermissionTest
 	@Test
 	fn TestClearWhileTransmitting()
 	{
-		this.buffered.ClearReceiveBuffer()
+		buffered.ClearReceiveBuffer()
 		permission = true
-		assert this.buffered.TryTransmit(0x61) == true
-		assert this.buffered.TryTransmit(0x62) == true
-		assert this.buffered.IsTransmitting() == true
+		assert buffered.TryTransmit(0x61) == true
+		assert buffered.TryTransmit(0x62) == true
+		assert buffered.IsTransmitting() == true
 		permission = false
-		this.buffered.ClearTransmitBuffer()
-		assert this.buffered.HasPendingTransmit() == true
+		buffered.ClearTransmitBuffer()
+		assert buffered.HasPendingTransmit() == true
 		Simulation.Wait(1200)
-		assert this.buffered.IsTransmitIdle() == true
-		assert this.buffered.GetReceiveCount() == 1
+		assert buffered.IsTransmitIdle() == true
+		assert buffered.GetReceiveCount() == 1
 		var value: byte
-		assert this.buffered.TryReceive(value) == true
+		assert buffered.TryReceive(value) == true
 		assert value == 0x61
-		assert this.buffered.TryReceive(value) == false
-		assert this.buffered.GetFrameErrorCount() == 0
+		assert buffered.TryReceive(value) == false
+		assert buffered.GetFrameErrorCount() == 0
 	}
 }

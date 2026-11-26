@@ -19,10 +19,10 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	public const MAX_7_BIT_ADDRESS: byte = 0x7F
 
 	// The consumer selects the bus rate; its inherited context supplies the clock.
-	public const TICKS_PER_HALF_PERIOD: int = ((this.context.TicksPer(BUS_FREQUENCY) + 1) / 2) as int
+	public const TICKS_PER_HALF_PERIOD: int = ((context.TicksPer(BUS_FREQUENCY) + 1) / 2) as int
 
 	// Maximum consecutive observed-low cycles while the master releases SCL.
-	const STRETCH_TIMEOUT_TICKS: uint = this.context.TicksFor(STRETCH_TIMEOUT)
+	const STRETCH_TIMEOUT_TICKS: uint = context.TicksFor(STRETCH_TIMEOUT)
 
 	// Command codes consumed by the byte-transfer state machine.
 	const COMMAND_NONE: int = 0
@@ -61,18 +61,18 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		this.bus = bus
 		this.bus.scl_drive_low = 0b0
 		this.bus.sda_drive_low = 0b0
-		this.busy = false
-		this.hasResult = false
-		this.timedOut = false
-		this.resultAck = false
-		this.resultByte = 0x00
-		this.currentByte = 0x00
-		this.sendAck = false
-		this.bitIndex = 0
-		this.tickCount = 0
-		this.command = COMMAND_NONE
-		this.observedScl = 0b1
-		this.observedSda = 0b1
+		busy = false
+		hasResult = false
+		timedOut = false
+		resultAck = false
+		resultByte = 0x00
+		currentByte = 0x00
+		sendAck = false
+		bitIndex = 0
+		tickCount = 0
+		command = COMMAND_NONE
+		observedScl = 0b1
+		observedSda = 0b1
 	}
 
 	/**
@@ -90,16 +90,16 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn BeginStart() bool
 	{
-		if (this.busy == true) {
+		if (busy == true) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.timedOut = false
-			this.command = COMMAND_START
-			this.tickCount = 0
+			busy = true
+			hasResult = false
+			timedOut = false
+			command = COMMAND_START
+			tickCount = 0
 		}
 
 		return true
@@ -111,16 +111,16 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn BeginStop() bool
 	{
-		if (this.busy == true) {
+		if (busy == true) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.timedOut = false
-			this.command = COMMAND_STOP
-			this.tickCount = 0
+			busy = true
+			hasResult = false
+			timedOut = false
+			command = COMMAND_STOP
+			tickCount = 0
 		}
 
 		return true
@@ -132,19 +132,19 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn BeginWriteByte(data: byte) bool
 	{
-		if (this.busy == true) {
+		if (busy == true) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.timedOut = false
-			this.resultAck = false
-			this.currentByte = data
-			this.bitIndex = 0
-			this.command = COMMAND_WRITE
-			this.tickCount = 0
+			busy = true
+			hasResult = false
+			timedOut = false
+			resultAck = false
+			currentByte = data
+			bitIndex = 0
+			command = COMMAND_WRITE
+			tickCount = 0
 		}
 
 		return true
@@ -156,7 +156,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn BeginWriteAddress(address: byte) bool
 	{
-		if (this.busy == true) {
+		if (busy == true) {
 			return false
 		}
 
@@ -168,14 +168,14 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		var writeAddress: byte = (addressValue << 1) as byte
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.timedOut = false
-			this.resultAck = false
-			this.currentByte = writeAddress
-			this.bitIndex = 0
-			this.command = COMMAND_WRITE
-			this.tickCount = 0
+			busy = true
+			hasResult = false
+			timedOut = false
+			resultAck = false
+			currentByte = writeAddress
+			bitIndex = 0
+			command = COMMAND_WRITE
+			tickCount = 0
 		}
 
 		return true
@@ -187,7 +187,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn BeginReadAddress(address: byte) bool
 	{
-		if (this.busy == true) {
+		if (busy == true) {
 			return false
 		}
 
@@ -199,14 +199,14 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		var readAddress: byte = ((addressValue << 1) | 1) as byte
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.timedOut = false
-			this.resultAck = false
-			this.currentByte = readAddress
-			this.bitIndex = 0
-			this.command = COMMAND_WRITE
-			this.tickCount = 0
+			busy = true
+			hasResult = false
+			timedOut = false
+			resultAck = false
+			currentByte = readAddress
+			bitIndex = 0
+			command = COMMAND_WRITE
+			tickCount = 0
 		}
 
 		return true
@@ -218,19 +218,19 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn BeginReadByte(sendAck: bool) bool
 	{
-		if (this.busy == true) {
+		if (busy == true) {
 			return false
 		}
 
 		state {
-			this.busy = true
-			this.hasResult = false
-			this.timedOut = false
-			this.resultByte = 0x00
+			busy = true
+			hasResult = false
+			timedOut = false
+			resultByte = 0x00
 			this.sendAck = sendAck
-			this.bitIndex = 0
-			this.command = COMMAND_READ
-			this.tickCount = 0
+			bitIndex = 0
+			command = COMMAND_READ
+			tickCount = 0
 		}
 
 		return true
@@ -241,7 +241,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn IsBusy() bool
 	{
-		return this.busy
+		return busy
 	}
 
 	/**
@@ -250,7 +250,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn HasResult() bool
 	{
-		return this.hasResult
+		return hasResult
 	}
 
 	/**
@@ -260,7 +260,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn HasTimedOut() bool
 	{
-		return this.timedOut
+		return timedOut
 	}
 
 	/**
@@ -269,7 +269,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn WasAckReceived() bool
 	{
-		return this.resultAck
+		return resultAck
 	}
 
 	/**
@@ -278,7 +278,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn WasNackReceived() bool
 	{
-		return this.resultAck == false && !this.timedOut
+		return resultAck == false && !timedOut
 	}
 
 	/**
@@ -287,7 +287,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	 */
 	public fn GetReadByte() byte
 	{
-		return this.resultByte
+		return resultByte
 	}
 
 	/**
@@ -297,9 +297,9 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	public fn ClearResult()
 	{
 		state {
-			this.hasResult = false
-			this.timedOut = false
-			this.resultAck = false
+			hasResult = false
+			timedOut = false
+			resultAck = false
 		}
 	}
 
@@ -310,8 +310,8 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 	process SampleBus()
 	{
 		state {
-			this.observedScl = this.bus.scl
-			this.observedSda = this.bus.sda
+			observedScl = bus.scl
+			observedSda = bus.sda
 		}
 	}
 
@@ -333,27 +333,27 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 			stretchTicks = 0
 			phaseTick = 0
 			phaseBit = 0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (commandInFlight == true) {
-				if (this.busy == false) {
+				if (busy == false) {
 					commandInFlight = false
 				}
 
 				goto Idle
-			} elif (this.busy == false) {
+			} elif (busy == false) {
 				goto Idle
-			} elif (this.command == COMMAND_START) {
+			} elif (command == COMMAND_START) {
 				commandInFlight = true
 				goto StartRelease
-			} elif (this.command == COMMAND_STOP) {
+			} elif (command == COMMAND_STOP) {
 				commandInFlight = true
 				goto StopSdaLow
-			} elif (this.command == COMMAND_WRITE) {
+			} elif (command == COMMAND_WRITE) {
 				commandInFlight = true
 				goto WriteBitLow
-			} elif (this.command == COMMAND_READ) {
+			} elif (command == COMMAND_READ) {
 				commandInFlight = true
 				goto ReadBitLow
 			} else {
@@ -364,10 +364,10 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state StartRelease {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
@@ -392,10 +392,10 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state StartSetup {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b1
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
@@ -420,13 +420,13 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state StartSclLow {
 			heldSclDriveLow = 0b1
 			heldSdaDriveLow = 0b1
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
-				this.busy = false
-				this.hasResult = true
-				this.command = COMMAND_NONE
+				busy = false
+				hasResult = true
+				command = COMMAND_NONE
 				phaseTick = 0
 				goto Idle
 			} else {
@@ -438,8 +438,8 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state StopSdaLow {
 			heldSclDriveLow = 0b1
 			heldSdaDriveLow = 0b1
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
 				phaseTick = 0
@@ -453,10 +453,10 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state StopSclHigh {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b1
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
@@ -481,13 +481,13 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state StopRelease {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
-				this.busy = false
-				this.hasResult = true
-				this.command = COMMAND_NONE
+				busy = false
+				hasResult = true
+				command = COMMAND_NONE
 				phaseTick = 0
 				goto Idle
 			} else {
@@ -498,7 +498,7 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 
 		state WriteBitLow {
 			heldSclDriveLow = 0b1
-			var byteValue: int = this.currentByte as int
+			var byteValue: int = currentByte as int
 			var shiftAmount: int = 7 - phaseBit
 			var bitValue: int = (byteValue >> shiftAmount) & 1
 
@@ -508,8 +508,8 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 				heldSdaDriveLow = 0b0
 			}
 
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
 				phaseTick = 0
@@ -522,10 +522,10 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 
 		state WriteBitHigh {
 			heldSclDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
@@ -556,8 +556,8 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state WriteAckLow {
 			heldSclDriveLow = 0b1
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
 				phaseTick = 0
@@ -571,14 +571,14 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state WriteAckHigh {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
-					this.resultAck = (this.observedSda == 0b0)
+					resultAck = (observedSda == 0b0)
 					phaseTick = 0
 					goto WriteAckFinishLow
 				} else {
@@ -600,13 +600,13 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state WriteAckFinishLow {
 			heldSclDriveLow = 0b1
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
-				this.busy = false
-				this.hasResult = true
-				this.command = COMMAND_NONE
+				busy = false
+				hasResult = true
+				command = COMMAND_NONE
 				phaseTick = 0
 				goto Idle
 			} else {
@@ -618,8 +618,8 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state ReadBitLow {
 			heldSclDriveLow = 0b1
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
 				phaseTick = 0
@@ -633,10 +633,10 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state ReadBitHigh {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
@@ -661,20 +661,20 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state ReadBitSample {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 				var sampledBit: int = 0
 
-				if (this.observedSda == 0b1) {
+				if (observedSda == 0b1) {
 					sampledBit = 1
 				}
 
-				var currentValue: int = this.resultByte as int
+				var currentValue: int = resultByte as int
 				var shiftAmount: int = 7 - phaseBit
-				this.resultByte = (currentValue | (sampledBit << shiftAmount)) as byte
+				resultByte = (currentValue | (sampledBit << shiftAmount)) as byte
 
 				if (phaseBit == 7) {
 					goto SendAckLow
@@ -697,14 +697,14 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state SendAckLow {
 			heldSclDriveLow = 0b1
 
-			if (this.sendAck == true) {
+			if (sendAck == true) {
 				heldSdaDriveLow = 0b1
 			} else {
 				heldSdaDriveLow = 0b0
 			}
 
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
 				phaseTick = 0
@@ -717,15 +717,15 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 
 		state SendAckHigh {
 			heldSclDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
-			if (this.observedScl == 0b1) {
+			if (observedScl == 0b1) {
 				stretchTicks = 0
 
 				if (phaseTick >= TICKS_PER_HALF_PERIOD) {
 					heldSdaDriveLow = 0b0
-					this.bus.sda_drive_low = heldSdaDriveLow
+					bus.sda_drive_low = heldSdaDriveLow
 					phaseTick = 0
 					goto SendAckFinishLow
 				} else {
@@ -747,13 +747,13 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state SendAckFinishLow {
 			heldSclDriveLow = 0b1
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = heldSclDriveLow
-			this.bus.sda_drive_low = heldSdaDriveLow
+			bus.scl_drive_low = heldSclDriveLow
+			bus.sda_drive_low = heldSdaDriveLow
 
 			if (phaseTick >= TICKS_PER_HALF_PERIOD) {
-				this.busy = false
-				this.hasResult = true
-				this.command = COMMAND_NONE
+				busy = false
+				hasResult = true
+				command = COMMAND_NONE
 				phaseTick = 0
 				goto Idle
 			} else {
@@ -766,14 +766,14 @@ component I2CMaster<BUS_FREQUENCY: Frequency = 100000Hz,
 		state ClockTimeout {
 			heldSclDriveLow = 0b0
 			heldSdaDriveLow = 0b0
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = 0b0
-			this.busy = false
-			this.hasResult = true
-			this.timedOut = true
-			this.resultAck = false
-			this.resultByte = 0x00
-			this.command = COMMAND_NONE
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = 0b0
+			busy = false
+			hasResult = true
+			timedOut = true
+			resultAck = false
+			resultByte = 0x00
+			command = COMMAND_NONE
 			goto Idle
 		}
 	}

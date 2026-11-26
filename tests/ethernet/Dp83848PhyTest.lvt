@@ -21,8 +21,8 @@ component Dp83848PhyTest
 	 */
 	new()
 	{
-		this.registers = new Dp83848Registers()
-		this.phy = new Dp83848Phy<1, 1us>(registers, startup, restart)
+		registers = new Dp83848Registers()
+		phy = new Dp83848Phy<1, 1us>(registers, startup, restart)
 	}
 
 	/**
@@ -42,34 +42,34 @@ component Dp83848PhyTest
 	fn NegotiatesBothSpeedsAndRecovers()
 	{
 		assert !phy.ready
-		this.startup = true
-		this.Settle()
+		startup = true
+		Settle()
 		assert phy.ready
 		assert phy.speed == EthernetSpeed.Mbps100
 		assert registers.advertisement == 0x0141
 		assert registers.mode == 0
-		this.registers.status = 0x0017
-		this.Settle()
+		registers.status = 0x0017
+		Settle()
 		assert phy.ready
 		assert phy.speed == EthernetSpeed.Mbps10
-		this.registers.status = 0x0013
-		this.Settle()
+		registers.status = 0x0013
+		Settle()
 		assert !phy.ready
-		this.registers.status = 0
-		this.Settle()
+		registers.status = 0
+		Settle()
 		assert !phy.ready
-		this.registers.status = 0x0015
-		this.Settle()
+		registers.status = 0x0015
+		Settle()
 		assert phy.ready
-		this.registers.fail = true
-		this.Settle()
+		registers.fail = true
+		Settle()
 		assert !phy.ready
-		this.registers.fail = false
-		this.Settle()
+		registers.fail = false
+		Settle()
 		assert phy.ready
-		this.registers.wrongId = true
-		this.restart = !restart
-		this.Settle()
+		registers.wrongId = true
+		restart = !restart
+		Settle()
 		assert !phy.ready
 	}
 }

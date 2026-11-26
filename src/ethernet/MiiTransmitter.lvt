@@ -66,7 +66,7 @@ component MiiTransmitter
 		data: in logic[11]
 	)
 	{
-		this.context = domain
+		context = domain
 		this.commit = commit
 		this.drop = drop
 		this.valid = valid
@@ -78,7 +78,7 @@ component MiiTransmitter
 	 */
 	process Ports[]()
 	{
-		this.ready = (phase == PHASE_LOW || phase == PHASE_DISCARD) && gap == 0
+		ready = (phase == PHASE_LOW || phase == PHASE_DISCARD) && gap == 0
 	}
 
 	/**
@@ -88,65 +88,61 @@ component MiiTransmitter
 	{
 		state {
 			if (gap > 0) {
-				this.gap--
+				gap--
 			} else {
 				match (phase)
 				{
 					PHASE_IDLE =>
 					{
-						this.txEnable = 0b0
+						txEnable = 0b0
 
 						if (commitSync != acknowledged) {
-							this.failed = drop
-							this.phase = PHASE_LOW
+							failed = drop
+							phase = PHASE_LOW
 
 							if (drop) {
-								this.phase = PHASE_DISCARD
+								phase = PHASE_DISCARD
 							}
 						}
 					}
-
 					PHASE_LOW =>
 					{
 						if (valid) {
-							this.txData = data as logic[4]
-							this.txEnable = 0b1
-							this.high = (data >> 4) as logic[4]
-							this.last = (data & FRAME_END) != 0
-							this.phase = PHASE_HIGH
+							txData = data as logic[4]
+							txEnable = 0b1
+							high = (data >> 4) as logic[4]
+							last = (data & FRAME_END) != 0
+							phase = PHASE_HIGH
 						} else {
-							this.txEnable = 0b0
-							this.failed = true
-							this.phase = PHASE_DISCARD
+							txEnable = 0b0
+							failed = true
+							phase = PHASE_DISCARD
 						}
 					}
-
 					PHASE_HIGH =>
 					{
-						this.txData = high
-						this.phase = PHASE_LOW
+						txData = high
+						phase = PHASE_LOW
 
 						if (last) {
-							this.phase = PHASE_FINISH
+							phase = PHASE_FINISH
 						}
 					}
-
 					PHASE_FINISH =>
 					{
-						this.txEnable = 0b0
-						this.acknowledged = commitSync
-						this.fault = failed
-						this.gap = INTERFRAME_CLOCKS
-						this.phase = PHASE_IDLE
+						txEnable = 0b0
+						acknowledged = commitSync
+						fault = failed
+						gap = INTERFRAME_CLOCKS
+						phase = PHASE_IDLE
 					}
-
 					_ =>
 					{
 						if (valid) {
-							this.txEnable = 0b0
+							txEnable = 0b0
 
 							if ((data & FRAME_END) != 0) {
-								this.phase = PHASE_FINISH
+								phase = PHASE_FINISH
 							}
 						}
 					}
@@ -154,8 +150,8 @@ component MiiTransmitter
 			}
 
 			var previous = commitMeta
-			this.commitMeta = commit
-			this.commitSync = previous
+			commitMeta = commit
+			commitSync = previous
 		}
 	}
 }

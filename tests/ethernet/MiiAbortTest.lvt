@@ -32,9 +32,15 @@ component MiiAbortTest
 	 */
 	new()
 	{
-		this.pins = new MiiLoopbackPins()
-		this.link = new MiiTestLink()
-		this.adapter = new MiiAdapter(this.context, mediaClock, mediaClock, pins, link)
+		pins = new MiiLoopbackPins()
+		link = new MiiTestLink()
+		adapter = new MiiAdapter(
+			context,
+			mediaClock,
+			mediaClock,
+			pins,
+			link
+		)
 	}
 
 	/**
@@ -42,9 +48,9 @@ component MiiAbortTest
 	 */
 	process Loop[]()
 	{
-		this.pins.rxData = pins.txData
-		this.pins.rxValid = pins.txEnable
-		this.pins.rxError = 0b0
+		pins.rxData = pins.txData
+		pins.rxValid = pins.txEnable
+		pins.rxError = 0b0
 	}
 
 	/**
@@ -55,23 +61,23 @@ component MiiAbortTest
 		state {
 			if (adapter.rxValid) {
 				assert adapter.rxData == ((received + 16) & 0xFF) as byte
-				this.received++
+				received++
 			}
 
 			if (adapter.rxEnd) {
-				this.frames++
+				frames++
 			}
 
 			if (adapter.rxError) {
-				this.errors++
+				errors++
 			}
 
 			if (adapter.txDone) {
-				this.completions++
+				completions++
 			}
 
 			if (adapter.txFault) {
-				this.faults++
+				faults++
 			}
 		}
 	}
@@ -81,11 +87,11 @@ component MiiAbortTest
 	 */
 	process Drive[]()
 	{
-		this.adapter.txData = sent as byte
-		this.adapter.txFirst = sent == 0 || sent == 16
-		this.adapter.txLast = sent == 79
-		this.adapter.txValid = run && (sent < 16 || (faults == 1 && sent < 80))
-		this.adapter.txAbort = sent == 16 && faults == 0
+		adapter.txData = sent as byte
+		adapter.txFirst = sent == 0 || sent == 16
+		adapter.txLast = sent == 79
+		adapter.txValid = run && (sent < 16 || (faults == 1 && sent < 80))
+		adapter.txAbort = sent == 16 && faults == 0
 	}
 
 	/**
@@ -95,7 +101,7 @@ component MiiAbortTest
 	{
 		state {
 			if (run && (sent < 16 || (faults == 1 && sent < 80)) && adapter.txReady) {
-				this.sent++
+				sent++
 			}
 		}
 	}
@@ -106,13 +112,13 @@ component MiiAbortTest
 	@Test
 	fn AbortsPartialFrameThenTransmitsNextFrame()
 	{
-		this.link.ten = false
+		link.ten = false
 
 		for (var settle = 0; settle < 300; settle++) {
 			state {}
 		}
 
-		this.run = true
+		run = true
 		var wait = 0
 
 		while (completions < 1 && wait < 10000) {

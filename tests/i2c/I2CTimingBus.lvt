@@ -19,8 +19,8 @@ component I2CTimingBus : I2CBus
 	 */
 	new()
 	{
-		this.minimumHigh = 2147483647
-		this.minimumLow = 2147483647
+		minimumHigh = 2147483647
+		minimumLow = 2147483647
 	}
 
 	/**
@@ -29,27 +29,27 @@ component I2CTimingBus : I2CBus
 	process Observe()
 	{
 		state {
-			this.scl = ~this.scl_drive_low
-			this.sda = ~this.sda_drive_low
-			var low = this.scl_drive_low == 0b1
+			scl = ~scl_drive_low
+			sda = ~sda_drive_low
+			var low = scl_drive_low == 0b1
 
-			if (low != this.previousLow) {
-				if (this.edges > 0) {
-					if (this.previousLow && this.phaseTicks < this.minimumLow) {
-						this.minimumLow = this.phaseTicks
+			if (low != previousLow) {
+				if (edges > 0) {
+					if (previousLow && phaseTicks < minimumLow) {
+						minimumLow = phaseTicks
 					}
 
-					if (!this.previousLow && this.phaseTicks < this.minimumHigh) {
-						this.minimumHigh = this.phaseTicks
+					if (!previousLow && phaseTicks < minimumHigh) {
+						minimumHigh = phaseTicks
 					}
 				}
 
-				this.edges++
-				this.phaseTicks = 0
+				edges++
+				phaseTicks = 0
 			}
 
-			this.previousLow = low
-			this.phaseTicks++
+			previousLow = low
+			phaseTicks++
 		}
 	}
 
@@ -58,7 +58,7 @@ component I2CTimingBus : I2CBus
 	 */
 	public fn MinimumHigh() int
 	{
-		return this.minimumHigh
+		return minimumHigh
 	}
 
 	/**
@@ -66,7 +66,7 @@ component I2CTimingBus : I2CBus
 	 */
 	public fn MinimumLow() int
 	{
-		return this.minimumLow
+		return minimumLow
 	}
 
 	/**
@@ -74,6 +74,6 @@ component I2CTimingBus : I2CBus
 	 */
 	public fn Edges() int
 	{
-		return this.edges
+		return edges
 	}
 }

@@ -1,11 +1,18 @@
 namespace Livt.IO
 
-/** Reflected Ethernet CRC-32; initial all ones, complemented little-endian FCS. */
+/**
+ * Reflected Ethernet CRC-32; initial all ones, complemented little-endian FCS.
+ */
 component EthernetCrc
 {
+	/**
+	 * Returns the reflected Ethernet CRC after one byte, without changing caller state.
+	 * The caller supplies the current accumulator and applies framing/final inversion.
+	 */
 	public static fn Update[](crc: logic[32], value: byte) logic[32]
 	{
 		var next = crc ^ ((value as uint) as logic[32])
+
 		for (var bit = 0; bit < 8; bit++) {
 			if ((next & 0x00000001) != 0x00000000) {
 				next = (next >> 1) ^ 0xEDB88320
@@ -13,9 +20,14 @@ component EthernetCrc
 				next = next >> 1
 			}
 		}
+
 		return next
 	}
 
+	/**
+	 * Accepts EtherType values supported by this Ethernet-II implementation;
+	 * length-encoded IEEE 802.3 frames and unsupported tagged formats are rejected.
+	 */
 	public static fn SupportedType[](high: byte, low: byte) bool
 	{
 		return high >= 0x06 && !(high == 0x81 && low == 0x00)

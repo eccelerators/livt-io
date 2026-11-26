@@ -37,12 +37,12 @@ component UartTransmitterTest
 	 */
 	new()
 	{
-		this.transmitter = new UartTransmitter(
-			this.tx,
-			this.tx_dv,
-			this.tx_byte,
-			this.tx_active,
-			this.tx_done
+		transmitter = new UartTransmitter(
+			tx,
+			tx_dv,
+			tx_byte,
+			tx_active,
+			tx_done
 		)
 	}
 
@@ -52,17 +52,17 @@ component UartTransmitterTest
 	@Test
 	fn TestTransmitter()
 	{
-		this.tx_byte = 0xAA
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0xAA
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 10)
 
-		assert this.tx == 0b1 // Idle state
+		assert tx == 0b1 // Idle state
 
 		// Wait for idle state
 		Simulation.Wait(10)
-		assert this.tx_active == 0b0
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -72,15 +72,15 @@ component UartTransmitterTest
 	fn TestIdleState()
 	{
 		// Verify TX line is high when idle
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
-		assert this.tx_done == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
+		assert tx_done == 0b0
 
 		Simulation.Wait(100)
 
 		// Should remain idle
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -89,23 +89,23 @@ component UartTransmitterTest
 	@Test
 	fn TestStartBit()
 	{
-		this.tx_byte = 0xAA
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0xAA
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// After triggering, should enter start bit state
 		Simulation.Wait(5)
-		assert this.tx_active == 0b1
-		assert this.tx == 0b0 // Start bit is low
+		assert tx_active == 0b1
+		assert tx == 0b0 // Start bit is low
 
 		// Should stay low for TICKS_PER_BIT cycles
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-		assert this.tx == 0b0 // Still in start bit
+		assert tx == 0b0 // Still in start bit
 
 		// Wait for transmission to complete and return to idle
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 10)
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -115,9 +115,9 @@ component UartTransmitterTest
 	fn TestDataBitsTransmission()
 	{
 		// Test transmitting 0xAA (10101010 in binary)
-		this.tx_byte = 0xAA
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0xAA
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Skip start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
@@ -125,33 +125,33 @@ component UartTransmitterTest
 		// Check each data bit (LSB first)
 		// 0xAA = 10101010, so LSB first: 0,1,0,1,0,1,0,1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-		assert this.tx == 0b0 // Bit 0
+		assert tx == 0b0 // Bit 0
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1 // Bit 1
+		assert tx == 0b1 // Bit 1
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b0 // Bit 2
+		assert tx == 0b0 // Bit 2
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1 // Bit 3
+		assert tx == 0b1 // Bit 3
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b0 // Bit 4
+		assert tx == 0b0 // Bit 4
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1 // Bit 5
+		assert tx == 0b1 // Bit 5
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b0 // Bit 6
+		assert tx == 0b0 // Bit 6
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1 // Bit 7
+		assert tx == 0b1 // Bit 7
 
 		// Wait for stop bit and return to idle
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -160,22 +160,22 @@ component UartTransmitterTest
 	@Test
 	fn TestStopBit()
 	{
-		this.tx_byte = 0x00
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x00
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Skip start bit + 8 data bits
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 9)
 
 		// Should be in stop bit now
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-		assert this.tx == 0b1 // Stop bit is high
-		assert this.tx_active == 0b1 // Still active during stop bit
+		assert tx == 0b1 // Stop bit is high
+		assert tx_active == 0b1 // Still active during stop bit
 
 		// Wait for transmission to complete and return to idle
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -184,13 +184,13 @@ component UartTransmitterTest
 	@Test
 	fn TestTxDoneSignal()
 	{
-		this.tx_byte = 0x55
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x55
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Before transmission completes
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 5)
-		assert this.tx_done == 0b0
+		assert tx_done == 0b0
 
 		// Poll for tx_done signal in a window around expected completion
 		// Transmission takes: 1 start + 8 data + 1 stop = 10 bit periods
@@ -198,7 +198,7 @@ component UartTransmitterTest
 
 		state {
 			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 6; i = i++) {
-				if (this.tx_done == 0b1) {
+				if (tx_done == 0b1) {
 					done_seen = 0b1
 				}
 			}
@@ -208,11 +208,11 @@ component UartTransmitterTest
 		assert done_seen == 0b1
 
 		// Verify tx_done returns to 0
-		assert this.tx_done == 0b0
+		assert tx_done == 0b0
 
 		// Ensure back to idle
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -222,26 +222,26 @@ component UartTransmitterTest
 	fn TestTxActiveSignal()
 	{
 		// Initially inactive
-		assert this.tx_active == 0b0
+		assert tx_active == 0b0
 
-		this.tx_byte = 0x42
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x42
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Should be active during transmission
 		Simulation.Wait(5)
-		assert this.tx_active == 0b1
+		assert tx_active == 0b1
 
 		// Should remain active throughout
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 5)
-		assert this.tx_active == 0b1
+		assert tx_active == 0b1
 
 		// Complete transmission
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 5)
 
 		// Should go inactive after cleanup
 		Simulation.Wait(5)
-		assert this.tx_active == 0b0
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -251,28 +251,28 @@ component UartTransmitterTest
 	fn TestMultipleBytes()
 	{
 		// First byte
-		this.tx_byte = 0x12
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x12
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Wait for transmission to complete
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 10 + 5)
-		assert this.tx == 0b1 // Back to idle
-		assert this.tx_active == 0b0
+		assert tx == 0b1 // Back to idle
+		assert tx_active == 0b0
 
 		// Second byte
-		this.tx_byte = 0x34
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x34
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Should start transmitting again
 		Simulation.Wait(5)
-		assert this.tx_active == 0b1
-		assert this.tx == 0b0 // Start bit
+		assert tx_active == 0b1
+		assert tx == 0b0 // Start bit
 
 		// Wait for completion
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 10)
-		assert this.tx == 0b1 // Back to idle
+		assert tx == 0b1 // Back to idle
 	}
 
 	/**
@@ -281,9 +281,9 @@ component UartTransmitterTest
 	@Test
 	fn TestAllZeros()
 	{
-		this.tx_byte = 0x00
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x00
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Skip start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
@@ -291,18 +291,18 @@ component UartTransmitterTest
 		// All data bits should be 0
 		for (var i = 0; i < 8; i = i + 1) {
 			Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-			assert this.tx == 0b0
+			assert tx == 0b0
 			Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
 		}
 
 		// Stop bit should be 1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-		assert this.tx == 0b1
+		assert tx == 0b1
 
 		// Wait for return to idle
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -311,9 +311,9 @@ component UartTransmitterTest
 	@Test
 	fn TestAllOnes()
 	{
-		this.tx_byte = 0xFF
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0xFF
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Skip start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
@@ -321,17 +321,17 @@ component UartTransmitterTest
 		// All data bits should be 1
 		for (var i = 0; i < 8; i = i + 1) {
 			Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-			assert this.tx == 0b1
+			assert tx == 0b1
 			Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
 		}
 
 		// Stop bit should be 1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT / 2)
-		assert this.tx == 0b1
+		assert tx == 0b1
 
 		// Wait for return to idle
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 }

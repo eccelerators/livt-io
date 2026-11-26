@@ -1,0 +1,49 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Internal FIFO startup barrier. Use paired instances so neither side transfers
+ * before both pointers have been cleared. This is not independent-reset recovery.
+ */
+component StreamStartup
+{
+	// Owned receiver for the remote clear acknowledgement.
+	remote: ClockedLevelReceiver
+
+	// Local startup state and combinational clear/enable outputs.
+	phase: logic[2]
+	public clear: out bool
+	public active: out bool
+
+	/**
+	 * Uses the local domain and synchronizes the other domain's clear acknowledgement.
+	 * The paired instance must participate in the same coordinated reset sequence.
+	 */
+	new(domain: IContext, otherDomain: IContext, @RefContext(otherDomain) acknowledged: in bool)
+	{
+		context = domain
+		remote = new ClockedLevelReceiver(domain, otherDomain, acknowledged)
+	}
+
+	/**
+	 * Holds clear during startup and enables transfers only after the barrier completes.
+	 */
+	process Ports[]()
+	{
+		clear = phase == 0
+		active = phase == 2 && context.rst == 0b0
+	}
+
+	/**
+	 * Waits for remote clear acknowledgement to rise and then fall before enabling traffic.
+	 */
+	process Advance()
+	{
+		state {
+			if (phase == 0 && remote.value) {
+				phase = 1
+			} elif (phase == 1 && !remote.value) {
+				phase = 2
+			}
+		}
+	}
+}

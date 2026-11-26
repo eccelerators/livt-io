@@ -1,0 +1,11 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for persistent status observations. Not an event counter, debounce filter
+ * or acknowledgement; LevelSynchronizer supplies the asynchronous receiver.
+ */
+interface ILevel
+{
+	@Level
+	value: out logic
+}

@@ -33,13 +33,13 @@ component I2CRegisterSlave
 	 */
 	new(bus: flip I2CBus, address: byte)
 	{
-		this.slave = new I2CSlave(bus, address)
-		this.pointer = 0
-		this.pointerValid = false
-		this.expectingPointer = false
-		this.writtenRegister = 0x00
-		this.writtenValue = 0x00
-		this.hasWrittenRegister = false
+		slave = new I2CSlave(bus, address)
+		pointer = 0
+		pointerValid = false
+		expectingPointer = false
+		writtenRegister = 0x00
+		writtenValue = 0x00
+		hasWrittenRegister = false
 	}
 
 	/**
@@ -51,7 +51,7 @@ component I2CRegisterSlave
 		var index: int = address as int
 
 		state {
-			this.registers[index] = value
+			registers[index] = value
 		}
 	}
 
@@ -61,7 +61,7 @@ component I2CRegisterSlave
 	public fn GetRegister(address: byte) byte
 	{
 		var index: int = address as int
-		return this.registers[index]
+		return registers[index]
 	}
 
 	/**
@@ -73,11 +73,11 @@ component I2CRegisterSlave
 		var index: int = address as int
 
 		state {
-			this.pointer = index
-			this.pointerValid = true
+			pointer = index
+			pointerValid = true
 		}
 
-		this.LoadTransmitWindow(index)
+		LoadTransmitWindow(index)
 	}
 
 	/**
@@ -85,7 +85,7 @@ component I2CRegisterSlave
 	 */
 	public fn GetPointer() byte
 	{
-		return this.pointer as byte
+		return pointer as byte
 	}
 
 	/**
@@ -94,7 +94,7 @@ component I2CRegisterSlave
 	 */
 	public fn HasPointer() bool
 	{
-		return this.pointerValid
+		return pointerValid
 	}
 
 	/**
@@ -103,7 +103,7 @@ component I2CRegisterSlave
 	 */
 	public fn HasWrittenRegister() bool
 	{
-		return this.hasWrittenRegister
+		return hasWrittenRegister
 	}
 
 	/**
@@ -111,7 +111,7 @@ component I2CRegisterSlave
 	 */
 	public fn GetWrittenRegister() byte
 	{
-		return this.writtenRegister
+		return writtenRegister
 	}
 
 	/**
@@ -119,7 +119,7 @@ component I2CRegisterSlave
 	 */
 	public fn GetWrittenValue() byte
 	{
-		return this.writtenValue
+		return writtenValue
 	}
 
 	/**
@@ -128,7 +128,7 @@ component I2CRegisterSlave
 	public fn ClearWrittenRegister()
 	{
 		state {
-			this.hasWrittenRegister = false
+			hasWrittenRegister = false
 		}
 	}
 
@@ -139,9 +139,9 @@ component I2CRegisterSlave
 	public fn ClearPointer()
 	{
 		state {
-			this.pointer = 0
-			this.pointerValid = false
-			this.expectingPointer = false
+			pointer = 0
+			pointerValid = false
+			expectingPointer = false
 		}
 	}
 
@@ -151,7 +151,7 @@ component I2CRegisterSlave
 	 */
 	public fn GetCurrentRegister() byte
 	{
-		return this.registers[this.pointer]
+		return registers[pointer]
 	}
 
 	/**
@@ -161,25 +161,25 @@ component I2CRegisterSlave
 	 */
 	public fn AcceptWriteByte(value: byte)
 	{
-		if (this.pointerValid == false || this.expectingPointer == true) {
+		if (pointerValid == false || expectingPointer == true) {
 			var index: int = value as int
 
 			state {
-				this.pointer = index
-				this.pointerValid = true
-				this.expectingPointer = false
+				pointer = index
+				pointerValid = true
+				expectingPointer = false
 			}
 
-			this.LoadTransmitWindow(index)
+			LoadTransmitWindow(index)
 		} else {
 			state {
-				this.registers[this.pointer] = value
-				this.writtenRegister = this.pointer as byte
-				this.writtenValue = value
-				this.hasWrittenRegister = true
+				registers[pointer] = value
+				writtenRegister = pointer as byte
+				writtenValue = value
+				hasWrittenRegister = true
 			}
 
-			this.AdvancePointer()
+			AdvancePointer()
 		}
 	}
 
@@ -189,7 +189,7 @@ component I2CRegisterSlave
 	 */
 	public fn PrepareReadByte()
 	{
-		this.LoadTransmitWindow(this.pointer)
+		LoadTransmitWindow(pointer)
 	}
 
 	/**
@@ -199,15 +199,15 @@ component I2CRegisterSlave
 	public fn HandleTransmittedByte(acked: bool)
 	{
 		if (acked) {
-			var nextPointer: int = this.NextIndex(this.pointer)
-			var followingPointer: int = this.NextIndex(nextPointer)
-			var followingValue: byte = this.registers[followingPointer]
+			var nextPointer: int = NextIndex(pointer)
+			var followingPointer: int = NextIndex(nextPointer)
+			var followingValue: byte = registers[followingPointer]
 
 			state {
-				this.pointer = nextPointer
+				pointer = nextPointer
 			}
 
-			this.slave.SetNextTransmitByte(followingValue)
+			slave.SetNextTransmitByte(followingValue)
 		}
 	}
 
@@ -217,11 +217,11 @@ component I2CRegisterSlave
 	 */
 	fn LoadTransmitWindow(index: int)
 	{
-		var nextIndex: int = this.NextIndex(index)
-		var transmitValue: byte = this.registers[index]
-		var nextValue: byte = this.registers[nextIndex]
-		this.slave.SetTransmitByte(transmitValue)
-		this.slave.SetNextTransmitByte(nextValue)
+		var nextIndex: int = NextIndex(index)
+		var transmitValue: byte = registers[index]
+		var nextValue: byte = registers[nextIndex]
+		slave.SetTransmitByte(transmitValue)
+		slave.SetNextTransmitByte(nextValue)
 	}
 
 	/**
@@ -241,10 +241,10 @@ component I2CRegisterSlave
 	 */
 	fn AdvancePointer()
 	{
-		var nextPointer: int = this.NextIndex(this.pointer)
+		var nextPointer: int = NextIndex(pointer)
 
 		state {
-			this.pointer = nextPointer
+			pointer = nextPointer
 		}
 	}
 
@@ -255,38 +255,38 @@ component I2CRegisterSlave
 	 */
 	process ServiceSlave()
 	{
-		if (this.slave.HasAddressMatch()) {
-			if (this.slave.WasWriteAddressed()) {
+		if (slave.HasAddressMatch()) {
+			if (slave.WasWriteAddressed()) {
 				state {
-					this.expectingPointer = true
+					expectingPointer = true
 				}
 
-				this.slave.ClearAddressMatch()
-			} elif (this.slave.WasReadAddressed()) {
-				this.PrepareReadByte()
-				this.slave.ClearReadRequested()
-				this.slave.ClearAddressMatch()
+				slave.ClearAddressMatch()
+			} elif (slave.WasReadAddressed()) {
+				PrepareReadByte()
+				slave.ClearReadRequested()
+				slave.ClearAddressMatch()
 			}
 		}
 
-		if (this.slave.HasStopDetected()) {
-			this.slave.ClearStopDetected()
-			this.slave.ClearAddressMatch()
+		if (slave.HasStopDetected()) {
+			slave.ClearStopDetected()
+			slave.ClearAddressMatch()
 		}
 
-		if (this.slave.HasReceivedByte()) {
-			var value: byte = this.slave.GetReceivedByte()
-			this.slave.ClearReceivedByte()
-			this.AcceptWriteByte(value)
+		if (slave.HasReceivedByte()) {
+			var value: byte = slave.GetReceivedByte()
+			slave.ClearReceivedByte()
+			AcceptWriteByte(value)
 		}
 
-		if (this.slave.HasTransmittedByte()) {
-			var acked: bool = this.slave.WasTransmitAcked()
-			this.HandleTransmittedByte(acked)
-			this.slave.ClearTransmittedByte()
+		if (slave.HasTransmittedByte()) {
+			var acked: bool = slave.WasTransmitAcked()
+			HandleTransmittedByte(acked)
+			slave.ClearTransmittedByte()
 
 			if (acked == false) {
-				this.slave.ClearAddressMatch()
+				slave.ClearAddressMatch()
 			}
 		}
 	}

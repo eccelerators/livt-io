@@ -26,10 +26,10 @@ component MiiFifoStorage<T, CAPACITY: int> : IFifoStorage<T, FifoStorageGeometry
 	 */
 	process Ports[]()
 	{
-		this.write = this.writeEnable
-		this.address = this.writeAddress
-		this.data = this.writeData
-		this.readData = cells[this.readAddress]
+		write = writeEnable
+		address = writeAddress
+		data = writeData
+		readData = cells[readAddress]
 	}
 
 	/**
@@ -39,7 +39,7 @@ component MiiFifoStorage<T, CAPACITY: int> : IFifoStorage<T, FifoStorageGeometry
 	{
 		state {
 			if (write && context.rst == 0b0) {
-				this.cells[address] = data
+				cells[address] = data
 			}
 		}
 	}

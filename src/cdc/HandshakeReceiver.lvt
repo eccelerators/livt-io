@@ -1,0 +1,74 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Internal destination half of HandshakeSynchronizer. Captures a held payload
+ * once after synchronized request, then waits for local ready before acknowledging.
+ */
+component HandshakeReceiver<T>
+{
+	// Owned control synchronizer and borrowed live bundled-data inputs.
+	requestReceiver: ClockedLevelReceiver
+	payload: T
+	ready: bool
+
+	// Captured payload and four-phase handshake state owned by the read domain.
+	held: T
+	phase: logic[2]
+	acknowledged: bool
+
+	// Combinational views of registered transfer state.
+	public acknowledge: out bool
+	public valid: out bool
+	public data: out T
+
+	/**
+	 * Owns the request synchronizer in the destination context and borrows live payload
+	 * and ready inputs. The producer must keep bundled data stable through acknowledgement.
+	 */
+	new(
+		destination: IContext,
+		source: IContext,
+		@RefContext(source) request: in bool,
+		@RefContext(source) payload: in T,
+		@RefContext(destination) ready: in bool
+	)
+	{
+		context = destination
+		requestReceiver = new ClockedLevelReceiver(destination, source, request)
+		this.payload = payload
+		this.ready = ready
+	}
+
+	/**
+	 * Publishes the held payload and registered acknowledgement without extra stages.
+	 */
+	process Ports[]()
+	{
+		valid = phase == 1 && context.rst == 0b0
+		// Cross a registered level, not a combinational decode of the phase bits.
+		acknowledge = acknowledged
+		data = held
+	}
+
+	/**
+	 * Captures once per request, waits for destination acceptance, then acknowledges
+	 * until the synchronized request is lowered. Reset abandons any pending transfer.
+	 */
+	process Transfer()
+	{
+		state {
+			if (phase == 0 && requestReceiver.value) {
+				// Bundled data, deliberately not independent per-bit synchronizers.
+				// The producer holds this value until the full handshake completes.
+				held = payload
+				phase = 1
+			} elif (phase == 1 && ready) {
+				acknowledged = true
+				phase = 2
+			} elif (phase == 2 && !requestReceiver.value) {
+				acknowledged = false
+				phase = 0
+			}
+		}
+	}
+}

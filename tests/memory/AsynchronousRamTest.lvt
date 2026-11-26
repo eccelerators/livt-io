@@ -18,8 +18,8 @@ component AsynchronousRamTest
 	 */
 	new()
 	{
-		this.memory = new AsynchronousRam<logic[16], logic[2], 3, MemoryStyle.Distributed>()
-		this.single = new AsynchronousRam<byte, logic[1], 1, MemoryStyle.Distributed>()
+		memory = new AsynchronousRam<logic[16], logic[2], 3, MemoryStyle.Distributed>()
+		single = new AsynchronousRam<byte, logic[1], 1, MemoryStyle.Distributed>()
 	}
 
 	/**

@@ -22,10 +22,16 @@ component SPIFlashStagingTest
 	new()
 	{
 		transport = new SPIFlashTestTransport()
-		array = new SPIFlash<SPIFlashTestTransport, 1048576, 256, 4096, 0x20, 2s, MemoryStyle.Auto, ArrayRam<byte, 256>>(transport)
+		array = new SPIFlash<SPIFlashTestTransport, 1048576, 256, 4096, 0x20, 2s, MemoryStyle.Auto, ArrayRam<byte, 256>>(
+			transport
+		)
 		flash = new SPIFlash<SPIFlashTestTransport, 1048576>(transport)
-		automatic = new SPIFlash<SPIFlashTestTransport, 1048576, 256, 4096, 0x20, 2s, MemoryStyle.Auto>(transport)
-		distributed = new SPIFlash<SPIFlashTestTransport, 1048576, 256, 4096, 0x20, 2s, MemoryStyle.Distributed>(transport)
+		automatic = new SPIFlash<SPIFlashTestTransport, 1048576, 256, 4096, 0x20, 2s, MemoryStyle.Auto>(
+			transport
+		)
+		distributed = new SPIFlash<SPIFlashTestTransport, 1048576, 256, 4096, 0x20, 2s, MemoryStyle.Distributed>(
+			transport
+		)
 	}
 
 	/**
@@ -74,6 +80,7 @@ component SPIFlashStagingTest
 		assert distributed.GetByte(-1) == 0x00
 		assert transport.selections == 0
 	}
+
 	/**
 	 * Array storage preserves zero initialization, bounds and unrelated bytes.
 	 */

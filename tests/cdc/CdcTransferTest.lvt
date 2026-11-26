@@ -1,0 +1,108 @@
+namespace Livt.IO.Tests
+
+using Livt.IO.Cdc
+
+/**
+ * Library-level example and regression for the cycle-level adapter APIs.
+ * Independent-clock/reset/stoppage checks live in the backend verification suite.
+ */
+@Test
+component CdcTransferTest
+{
+	handshake: HandshakeSynchronizer<logic[8]>
+	stream: StreamSynchronizer<logic[8], 4>
+	run: bool
+	request: bool
+	handshakePayload: logic[8]
+	streamPayload: logic[8]
+	streamValid: bool
+	ready: bool
+	phase: int
+	handshakeSent: int
+	handshakeReceived: int
+	streamSent: int
+	streamReceived: int
+	acknowledged: bool
+	handshakeValid: bool
+	handshakeData: logic[8]
+	streamReady: bool
+	outputValid: bool
+	outputData: logic[8]
+
+	new()
+	{
+		handshake = new HandshakeSynchronizer<logic[8]>(
+			context,
+			context,
+			request,
+			handshakePayload,
+			ready
+		)
+		stream = new StreamSynchronizer<logic[8], 4>(
+			context,
+			context,
+			streamValid,
+			streamPayload,
+			ready
+		)
+	}
+
+	process Ports[]()
+	{
+		request = run && phase == 1
+		handshakePayload = handshakeSent as logic[8]
+		streamValid = run && streamSent < 32
+		streamPayload = streamSent as logic[8]
+		ready = run
+		// Cycle-level ports are wired combinationally, not sampled through a
+		// scheduled component-field accessor before the accepting edge.
+		acknowledged = handshake.acknowledge
+		handshakeValid = handshake.readValid
+		handshakeData = handshake.readData
+		streamReady = stream.writeReady
+		outputValid = stream.readValid
+		outputData = stream.readData
+	}
+
+	process Transfers()
+	{
+		state {
+			if (run) {
+				if (phase == 0 && handshakeSent < 8) {
+					phase = 1
+				} elif (phase == 1 && acknowledged) {
+					phase = 2
+				} elif (phase == 2 && !acknowledged) {
+					handshakeSent++
+					phase = 0
+				}
+
+				if (handshakeValid && ready) {
+					assert handshakeData == handshakeReceived as logic[8]
+					handshakeReceived++
+				}
+
+				if (streamValid && streamReady) {
+					streamSent++
+				}
+
+				if (outputValid && ready) {
+					assert outputData == streamReceived as logic[8]
+					streamReceived++
+				}
+			}
+		}
+	}
+
+	@Test
+	fn DeliversEachPayloadExactlyOnce()
+	{
+		Simulation.Wait(20)
+		run = true
+		Simulation.Wait(400)
+		assert handshakeSent == 8
+		assert handshakeReceived == 8
+		assert streamSent == 32
+		assert streamReceived == 32
+	}
+}

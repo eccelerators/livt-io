@@ -11,9 +11,17 @@ namespace Livt.IO
  * ArrayRam for resettable logic storage; it must provide at least PAGE_SIZE bytes.
  * Access and initialization guarantees are independent of backing.
  */
-component SPIFlash<T: ISPITransactions, CAPACITY: int, PAGE_SIZE: int = 256,
-	SECTOR_SIZE: int = 4096, ERASE_COMMAND: byte = 0x20, TIMEOUT: Time = 2s, STYLE: MemoryStyle = MemoryStyle.Block,
-	B: IRam<byte> & new() = Ram<byte, PAGE_SIZE, STYLE>> : ISPIFlash
+component SPIFlash<
+	T: ISPITransactions,
+	CAPACITY: int,
+	PAGE_SIZE: int = 256,
+	SECTOR_SIZE: int = 4096,
+	ERASE_COMMAND: byte = 0x20,
+	TIMEOUT: Time = 2s,
+	STYLE: MemoryStyle = MemoryStyle.Block,
+	B: IRam<byte> & new() = Ram<byte, PAGE_SIZE, STYLE>
+> :
+	ISPIFlash
 {
 	static assert CAPACITY > 0 && CAPACITY <= 16777216, "Capacity must fit 24-bit addressing"
 	static assert PAGE_SIZE > 0 && PAGE_SIZE <= CAPACITY, "Page size must fit capacity"

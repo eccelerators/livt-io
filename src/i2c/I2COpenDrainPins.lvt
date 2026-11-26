@@ -15,8 +15,8 @@ component I2COpenDrainPins : I2CBus
 	 */
 	new(physicalScl: inout logic, physicalSda: inout logic)
 	{
-		this.physical_scl = physicalScl
-		this.physical_sda = physicalSda
+		physical_scl = physicalScl
+		physical_sda = physicalSda
 	}
 
 	/**
@@ -25,28 +25,28 @@ component I2COpenDrainPins : I2CBus
 	 */
 	process DrivePins[]()
 	{
-		if (this.scl_drive_low == 0b1) {
-			this.physical_scl = 0b0
+		if (scl_drive_low == 0b1) {
+			physical_scl = 0b0
 		} else {
-			this.physical_scl = 0bZ
+			physical_scl = 0bZ
 		}
 
-		if (this.sda_drive_low == 0b1) {
-			this.physical_sda = 0b0
+		if (sda_drive_low == 0b1) {
+			physical_sda = 0b0
 		} else {
-			this.physical_sda = 0bZ
+			physical_sda = 0bZ
 		}
 
-		if (this.physical_scl == 0b0) {
-			this.scl = 0b0
+		if (physical_scl == 0b0) {
+			scl = 0b0
 		} else {
-			this.scl = 0b1
+			scl = 0b1
 		}
 
-		if (this.physical_sda == 0b0) {
-			this.sda = 0b0
+		if (physical_sda == 0b0) {
+			sda = 0b0
 		} else {
-			this.sda = 0b1
+			sda = 0b1
 		}
 	}
 }

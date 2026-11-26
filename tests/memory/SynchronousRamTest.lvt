@@ -37,14 +37,14 @@ component SynchronousRamTest
 	 */
 	process Wire[]()
 	{
-		this.memory.enable = enable
-		this.memory.writeEnable = writeEnable
-		this.memory.address = address
-		this.memory.writeData = data
-		this.single.enable = singleEnable
-		this.single.writeEnable = singleWriteEnable
-		this.single.address = singleAddress
-		this.single.writeData = singleData
+		memory.enable = enable
+		memory.writeEnable = writeEnable
+		memory.address = address
+		memory.writeData = data
+		single.enable = singleEnable
+		single.writeEnable = singleWriteEnable
+		single.address = singleAddress
+		single.writeData = singleData
 	}
 
 	/**

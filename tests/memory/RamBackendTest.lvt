@@ -22,11 +22,11 @@ component RamBackendTest
 	 */
 	new()
 	{
-		this.portable = new SynchronousRam<logic[16], logic[2], 3, MemoryStyle.Block>()
-		this.custom = new CustomRamBackend()
-		this.portableAccess = new RamAccess<logic[16], logic[2], 3,
-			SynchronousRam<logic[16], logic[2], 3, MemoryStyle.Block>>(this.portable)
-		this.customAccess = new RamAccess<logic[16], logic[2], 3, CustomRamBackend>(this.custom)
+		portable = new SynchronousRam<logic[16], logic[2], 3, MemoryStyle.Block>()
+		custom = new CustomRamBackend()
+		portableAccess = new RamAccess<logic[16], logic[2], 3,
+			SynchronousRam<logic[16], logic[2], 3, MemoryStyle.Block>>(portable)
+		customAccess = new RamAccess<logic[16], logic[2], 3, CustomRamBackend>(custom)
 	}
 
 	/**

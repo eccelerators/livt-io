@@ -8,7 +8,12 @@ namespace Livt.IO
  * are unspecified. Reset cancels a pending command and clears the read response.
  * STYLE selects the portable synchronous backend's synthesis storage hint.
  */
-component SequentialRam<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Block> : IRam<T>
+component SequentialRam<
+	T,
+	CAPACITY: int = 64,
+	STYLE: MemoryStyle = MemoryStyle.Block
+> :
+	IRam<T>
 {
 	static assert CAPACITY > 0, "RAM capacity must be positive"
 
@@ -45,7 +50,9 @@ component SequentialRam<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.
 	 */
 	override fn Read(address: int) T
 	{
-		if (address < 0 || address >= CAPACITY) { return 0 }
+		if (address < 0 || address >= CAPACITY) {
+			return 0
+		}
 
 		commandAddress = address as logic[ADDRESS_BITS]
 		writeOperation = false
@@ -61,7 +68,9 @@ component SequentialRam<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.
 	 */
 	override fn Write(address: int, value: T)
 	{
-		if (address < 0 || address >= CAPACITY) { return }
+		if (address < 0 || address >= CAPACITY) {
+			return
+		}
 
 		commandAddress = address as logic[ADDRESS_BITS]
 		payload = value
@@ -87,16 +96,18 @@ component SequentialRam<T, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.
 	 */
 	process Complete()
 	{
-		state Tick {
+		state {
 			if (readInFlight) {
 				response = storage.readData
 				completed = request
 				readInFlight = false
 			} elif (request != completed) {
-				if (writeOperation) { completed = request } else { readInFlight = true }
+				if (writeOperation) {
+					completed = request
+				} else {
+					readInFlight = true
+				}
 			}
-
-			goto Tick
 		}
 	}
 }

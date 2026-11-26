@@ -32,7 +32,7 @@ component MiiReadBuffer
 		ready: in bool
 	)
 	{
-		this.context = domain
+		context = domain
 		this.active = active
 		this.responseValid = responseValid
 		this.response = response
@@ -44,19 +44,19 @@ component MiiReadBuffer
 	 */
 	process Ports[]()
 	{
-		this.valid = active && count != 0 && context.rst == 0b0
-		this.data = first
+		valid = active && count != 0 && context.rst == 0b0
+		data = first
 		var reserved = (count as uint) as int
 
 		if (responseValid) {
 			reserved++
 		}
 
-		if (this.valid && ready) {
+		if (valid && ready) {
 			reserved--
 		}
 
-		this.pop = active && reserved < 2 && context.rst == 0b0
+		pop = active && reserved < 2 && context.rst == 0b0
 	}
 
 	/**
@@ -66,23 +66,23 @@ component MiiReadBuffer
 	{
 		state {
 			if (!active) {
-				this.count = 0
+				count = 0
 			} else {
-				if (this.valid && ready) {
-					this.first = second
-					this.count--
+				if (valid && ready) {
+					first = second
+					count--
 				}
 
 				if (responseValid) {
-					assert this.count < 2
+					assert count < 2
 
-					if (this.count == 0) {
-						this.first = response
+					if (count == 0) {
+						first = response
 					} else {
-						this.second = response
+						second = response
 					}
 
-					this.count++
+					count++
 				}
 			}
 		}

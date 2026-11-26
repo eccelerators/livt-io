@@ -6,12 +6,15 @@ using Livt.Collections
  * FIFO-backed application UART. The owner of each FIFO is its only mutator.
  * Launch permission gates a new frame, never an active or committed frame.
  */
-component BufferedUart<RX_CAPACITY: int = 64,
+component BufferedUart<
+	RX_CAPACITY: int = 64,
 	TX_CAPACITY: int = 64,
 	DATA_BITS: UartDataBits = UartDataBits.Eight,
 	PARITY: UartParity = UartParity.None,
 	STOP_BITS: UartStopBits = UartStopBits.One,
-	BAUD: Frequency = 115200Hz> : IBufferedUart
+	BAUD: Frequency = 115200Hz
+> :
+	IBufferedUart
 {
 	// Signal-level UART and the two independently owned byte stores.
 	uart: Uart<DATA_BITS, PARITY, STOP_BITS, BAUD>
@@ -77,21 +80,42 @@ component BufferedUart<RX_CAPACITY: int = 64,
 	 * Uses the inherited context. Optional launch permission must already be
 	 * synchronized; ordinary UARTs leave it at its default value of true.
 	 */
-	new(
-		rx: in logic,
-		tx: out logic,
-		launchPermission: bool = true
-	)
+	new(rx: in logic, tx: out logic, launchPermission: bool = true)
 	{
 		this.launchPermission = launchPermission
-		this.uart = new Uart<DATA_BITS, PARITY, STOP_BITS, BAUD>(rx, tx, this.txValid, this.txData,
-			this.txActive, this.txDone, this.rxValid, this.rxData, this.rxError)
-		this.receiver = new Fifo<byte, RX_CAPACITY>(this.rxClear, this.rxPush,
-			this.rxPayload, this.rxPop, this.rxPushAccepted, this.rxPopAccepted,
-			this.rxHead, this.rxCount, this.rxSpace)
-		this.transmitter = new Fifo<byte, TX_CAPACITY>(this.txClear, this.txPush,
-			this.txPayload, this.txPop, this.txPushAccepted, this.txPopAccepted,
-			this.txHead, this.txCount, this.txSpace)
+		uart = new Uart<DATA_BITS, PARITY, STOP_BITS, BAUD>(
+			rx,
+			tx,
+			txValid,
+			txData,
+			txActive,
+			txDone,
+			rxValid,
+			rxData,
+			rxError
+		)
+		receiver = new Fifo<byte, RX_CAPACITY>(
+			rxClear,
+			rxPush,
+			rxPayload,
+			rxPop,
+			rxPushAccepted,
+			rxPopAccepted,
+			rxHead,
+			rxCount,
+			rxSpace
+		)
+		transmitter = new Fifo<byte, TX_CAPACITY>(
+			txClear,
+			txPush,
+			txPayload,
+			txPop,
+			txPushAccepted,
+			txPopAccepted,
+			txHead,
+			txCount,
+			txSpace
+		)
 	}
 
 	/**
@@ -103,8 +127,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 		txRequest = !txRequest
 
 		while (txCompleted != txRequest) {
-			state {
-			}
+			state {}
 		}
 
 		return txAccepted
@@ -137,8 +160,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 		rxRequest = !rxRequest
 
 		while (rxCompleted != rxRequest) {
-			state {
-			}
+			state {}
 		}
 
 		data = rxResult
@@ -153,8 +175,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 		txClearRequest = !txClearRequest
 
 		while (txClearCompleted != txClearRequest) {
-			state {
-			}
+			state {}
 		}
 	}
 
@@ -166,8 +187,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 		rxClearRequest = !rxClearRequest
 
 		while (rxClearCompleted != rxClearRequest) {
-			state {
-			}
+			state {}
 		}
 	}
 
@@ -235,8 +255,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 		errorClearRequest = !errorClearRequest
 
 		while (errorClearCompleted != errorClearRequest) {
-			state {
-			}
+			state {}
 		}
 	}
 
@@ -245,7 +264,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 	 */
 	process Requests[]()
 	{
-		this.receiveCount = rxCount
+		receiveCount = rxCount
 		txClear = txClearRequest != txClearCompleted
 		rxClear = rxClearRequest != rxClearCompleted
 		txPush = !txClear && txRequest != txCompleted
@@ -260,7 +279,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 	 */
 	process Transfers()
 	{
-		state Tick {
+		state {
 			if (txClear) {
 				txClearCompleted = txClearRequest
 			} elif (txPush) {
@@ -285,8 +304,6 @@ component BufferedUart<RX_CAPACITY: int = 64,
 			} elif (txActive == 0b1) {
 				launchPending = false
 			}
-
-			goto Tick
 		}
 	}
 
@@ -295,7 +312,7 @@ component BufferedUart<RX_CAPACITY: int = 64,
 	 */
 	process Errors()
 	{
-		state Tick {
+		state {
 			if (errorClearRequest != errorClearCompleted) {
 				frameErrors = 0
 				overflows = 0
@@ -309,8 +326,6 @@ component BufferedUart<RX_CAPACITY: int = 64,
 					overflows++
 				}
 			}
-
-			goto Tick
 		}
 	}
 }

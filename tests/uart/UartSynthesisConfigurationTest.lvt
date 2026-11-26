@@ -26,12 +26,12 @@ component UartSynthesisConfigurationTest
 	 */
 	new()
 	{
-		this.buffered = new BufferedUart(this.bufferedLine, this.bufferedLine)
-		this.flowControlled = new RtsCtsBufferedUart(
-			this.flowControlledLine,
-			this.flowControlledLine,
-			this.ctsN,
-			this.rtsN
+		buffered = new BufferedUart(bufferedLine, bufferedLine)
+		flowControlled = new RtsCtsBufferedUart(
+			flowControlledLine,
+			flowControlledLine,
+			ctsN,
+			rtsN
 		)
 	}
 
@@ -41,7 +41,7 @@ component UartSynthesisConfigurationTest
 	@Test
 	fn TestDefaultCapacities()
 	{
-		assert this.buffered.GetTransmitSpace() == 64
-		assert this.flowControlled.GetTransmitSpace() == 64
+		assert buffered.GetTransmitSpace() == 64
+		assert flowControlled.GetTransmitSpace() == 64
 	}
 }

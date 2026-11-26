@@ -32,18 +32,18 @@ component AsynchronousDistributedRamTest
 	 */
 	process Wire[]()
 	{
-		this.ram16.address = address16
-		this.ram16.writeEnable = write16
-		this.ram16.writeData = data16
-		result16 = this.ram16.readData
-		this.ram32.address = address32
-		this.ram32.writeEnable = write32
-		this.ram32.writeData = data32
-		result32 = this.ram32.readData
-		this.ramBytes.address = addressBytes
-		this.ramBytes.writeEnable = writeBytes
-		this.ramBytes.writeData = dataBytes
-		resultBytes = this.ramBytes.readData
+		ram16.address = address16
+		ram16.writeEnable = write16
+		ram16.writeData = data16
+		result16 = ram16.readData
+		ram32.address = address32
+		ram32.writeEnable = write32
+		ram32.writeData = data32
+		result32 = ram32.readData
+		ramBytes.address = addressBytes
+		ramBytes.writeEnable = writeBytes
+		ramBytes.writeData = dataBytes
+		resultBytes = ramBytes.readData
 	}
 
 	/**
@@ -51,9 +51,9 @@ component AsynchronousDistributedRamTest
 	 */
 	new()
 	{
-		this.ram16 = new AsynchronousDistributedRam32x16()
-		this.ram32 = new AsynchronousDistributedRam32x32()
-		this.ramBytes = new AsynchronousDistributedRam8x64()
+		ram16 = new AsynchronousDistributedRam32x16()
+		ram32 = new AsynchronousDistributedRam32x32()
+		ramBytes = new AsynchronousDistributedRam8x64()
 	}
 
 	/**
@@ -81,8 +81,7 @@ component AsynchronousDistributedRamTest
 			address16 = address as logic[4]
 		}
 
-		state {
-		}
+		state {}
 
 		return result16 as int
 	}
@@ -112,8 +111,7 @@ component AsynchronousDistributedRamTest
 			address32 = address as logic[5]
 		}
 
-		state {
-		}
+		state {}
 
 		return result32 as int
 	}
@@ -143,8 +141,7 @@ component AsynchronousDistributedRamTest
 			addressBytes = address as logic[6]
 		}
 
-		state {
-		}
+		state {}
 
 		return resultBytes as byte
 	}
@@ -155,21 +152,21 @@ component AsynchronousDistributedRamTest
 	@Test
 	fn StoresIndependentBoundaryWords()
 	{
-		this.Write16(0, 0x12345678)
-		this.Write16(15, -7)
-		assert this.Read16(0) == 0x12345678
-		assert this.Read16(15) == -7
+		Write16(0, 0x12345678)
+		Write16(15, -7)
+		assert Read16(0) == 0x12345678
+		assert Read16(15) == -7
 
-		this.Write32(0, 17)
-		this.Write32(16, 23)
-		this.Write32(31, -31)
-		assert this.Read32(0) == 17
-		assert this.Read32(16) == 23
-		assert this.Read32(31) == -31
+		Write32(0, 17)
+		Write32(16, 23)
+		Write32(31, -31)
+		assert Read32(0) == 17
+		assert Read32(16) == 23
+		assert Read32(31) == -31
 
-		this.WriteByte(0, 0x12)
-		this.WriteByte(63, 0xab)
-		assert this.ReadByte(0) == 0x12
-		assert this.ReadByte(63) == 0xab
+		WriteByte(0, 0x12)
+		WriteByte(63, 0xab)
+		assert ReadByte(0) == 0x12
+		assert ReadByte(63) == 0xab
 	}
 }

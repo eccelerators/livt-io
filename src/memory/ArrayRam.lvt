@@ -16,9 +16,7 @@ component ArrayRam<T, CAPACITY: int = 64> : IRam<T>
 	/**
 	 * Creates zero-initialized storage without external dependencies.
 	 */
-	new()
-	{
-	}
+	new() {}
 
 	/**
 	 * Reads one cell, or the type's zero value for an invalid address.

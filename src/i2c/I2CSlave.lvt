@@ -58,29 +58,29 @@ component I2CSlave
 		this.address = (address as int & 0x7F) as byte
 		this.bus.scl_drive_low = 0b0
 		this.bus.sda_drive_low = 0b0
-		this.prevScl = 0b1
-		this.prevSda = 0b1
-		this.bitCount = 0
-		this.shiftReg = 0x00
-		this.receivedByte = 0x00
-		this.byteReceived = false
-		this.transmitByte = 0x00
-		this.nextTransmitByte = 0x00
-		this.hasNextTransmitByte = false
-		this.readRequested = false
-		this.addressMatched = false
-		this.isRead = false
-		this.addressMatchEvent = false
-		this.readAddressed = false
-		this.writeAddressed = false
-		this.stopDetected = false
-		this.transmittedByte = false
-		this.transmitAcked = false
-		this.ackHighSeen = false
-		this.ackLowSeen = false
-		this.readSdaDriveLow = 0b0
-		this.initialized = false
-		this.busActive = false
+		prevScl = 0b1
+		prevSda = 0b1
+		bitCount = 0
+		shiftReg = 0x00
+		receivedByte = 0x00
+		byteReceived = false
+		transmitByte = 0x00
+		nextTransmitByte = 0x00
+		hasNextTransmitByte = false
+		readRequested = false
+		addressMatched = false
+		isRead = false
+		addressMatchEvent = false
+		readAddressed = false
+		writeAddressed = false
+		stopDetected = false
+		transmittedByte = false
+		transmitAcked = false
+		ackHighSeen = false
+		ackLowSeen = false
+		readSdaDriveLow = 0b0
+		initialized = false
+		busActive = false
 	}
 
 	/**
@@ -89,7 +89,7 @@ component I2CSlave
 	 */
 	public fn HasReceivedByte() bool
 	{
-		return this.byteReceived
+		return byteReceived
 	}
 
 	/**
@@ -98,7 +98,7 @@ component I2CSlave
 	 */
 	public fn GetReceivedByte() byte
 	{
-		return this.receivedByte
+		return receivedByte
 	}
 
 	/**
@@ -106,7 +106,7 @@ component I2CSlave
 	 */
 	public fn ClearReceivedByte()
 	{
-		this.byteReceived = false
+		byteReceived = false
 	}
 
 	/**
@@ -115,7 +115,7 @@ component I2CSlave
 	 */
 	public fn SetTransmitByte(value: byte)
 	{
-		this.transmitByte = value
+		transmitByte = value
 	}
 
 	/**
@@ -125,8 +125,8 @@ component I2CSlave
 	public fn SetNextTransmitByte(value: byte)
 	{
 		state {
-			this.nextTransmitByte = value
-			this.hasNextTransmitByte = true
+			nextTransmitByte = value
+			hasNextTransmitByte = true
 		}
 	}
 
@@ -135,7 +135,7 @@ component I2CSlave
 	 */
 	public fn ClearNextTransmitByte()
 	{
-		this.hasNextTransmitByte = false
+		hasNextTransmitByte = false
 	}
 
 	/**
@@ -144,7 +144,7 @@ component I2CSlave
 	 */
 	public fn IsReadRequested() bool
 	{
-		return this.readRequested
+		return readRequested
 	}
 
 	/**
@@ -152,7 +152,7 @@ component I2CSlave
 	 */
 	public fn ClearReadRequested()
 	{
-		this.readRequested = false
+		readRequested = false
 	}
 
 	/**
@@ -161,7 +161,7 @@ component I2CSlave
 	 */
 	public fn HasAddressMatch() bool
 	{
-		return this.addressMatchEvent
+		return addressMatchEvent
 	}
 
 	/**
@@ -171,9 +171,9 @@ component I2CSlave
 	public fn ClearAddressMatch()
 	{
 		state {
-			this.addressMatchEvent = false
-			this.readAddressed = false
-			this.writeAddressed = false
+			addressMatchEvent = false
+			readAddressed = false
+			writeAddressed = false
 		}
 	}
 
@@ -182,7 +182,7 @@ component I2CSlave
 	 */
 	public fn WasReadAddressed() bool
 	{
-		return this.readAddressed
+		return readAddressed
 	}
 
 	/**
@@ -190,7 +190,7 @@ component I2CSlave
 	 */
 	public fn WasWriteAddressed() bool
 	{
-		return this.writeAddressed
+		return writeAddressed
 	}
 
 	/**
@@ -198,7 +198,7 @@ component I2CSlave
 	 */
 	public fn HasStopDetected() bool
 	{
-		return this.stopDetected
+		return stopDetected
 	}
 
 	/**
@@ -206,7 +206,7 @@ component I2CSlave
 	 */
 	public fn ClearStopDetected()
 	{
-		this.stopDetected = false
+		stopDetected = false
 	}
 
 	/**
@@ -215,7 +215,7 @@ component I2CSlave
 	 */
 	public fn HasTransmittedByte() bool
 	{
-		return this.transmittedByte
+		return transmittedByte
 	}
 
 	/**
@@ -224,7 +224,7 @@ component I2CSlave
 	 */
 	public fn WasTransmitAcked() bool
 	{
-		return this.transmitAcked
+		return transmitAcked
 	}
 
 	/**
@@ -233,8 +233,8 @@ component I2CSlave
 	public fn ClearTransmittedByte()
 	{
 		state {
-			this.transmittedByte = false
-			this.transmitAcked = false
+			transmittedByte = false
+			transmitAcked = false
 		}
 	}
 
@@ -258,33 +258,33 @@ component I2CSlave
 		var readMode: bool = false
 
 		state Idle {
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = 0b0
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = 0b0
 
-			if (this.initialized == false) {
-				this.initialized = true
-				this.prevScl = this.bus.scl
-				this.prevSda = this.bus.sda
+			if (initialized == false) {
+				initialized = true
+				prevScl = bus.scl
+				prevSda = bus.sda
 				goto Idle
 			}
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldSda == 0b1 && sdaNow == 0b0 && sclNow == 0b1) {
-				this.busActive = true
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.isRead = false
+				busActive = true
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				isRead = false
 				readMode = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
 				goto AddressBits
 			} else {
 				goto Idle
@@ -292,73 +292,73 @@ component I2CSlave
 		}
 
 		state AddressBits {
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = 0b0
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = 0b0
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldSda == 0b1 && sdaNow == 0b0 && sclNow == 0b1) {
-				this.busActive = true
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.isRead = false
+				busActive = true
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				isRead = false
 				readMode = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
 				goto AddressBits
-			} elif (oldSda == 0b0 && sdaNow == 0b1 && sclNow == 0b1 && this.busActive == true) {
-				this.stopDetected = true
-				this.busActive = false
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
+			} elif (oldSda == 0b0 && sdaNow == 0b1 && sclNow == 0b1 && busActive == true) {
+				stopDetected = true
+				busActive = false
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
 				goto Idle
 			} elif (oldScl == 0b0 && sclNow == 0b1) {
-				nextShift = (this.shiftReg as int) << 1
+				nextShift = (shiftReg as int) << 1
 
 				if (sdaNow == 0b1) {
 					nextShift = nextShift | 1
 				}
 
-				this.shiftReg = nextShift as byte
+				shiftReg = nextShift as byte
 
-				if (this.bitCount == 7) {
+				if (bitCount == 7) {
 					matchedAddress = (nextShift >> 1) as byte
 					rwBit = nextShift & 1
-					this.bitCount = 0
+					bitCount = 0
 
-					if (matchedAddress == this.address) {
-						this.addressMatched = true
-						this.addressMatchEvent = true
+					if (matchedAddress == address) {
+						addressMatched = true
+						addressMatchEvent = true
 						readMode = (rwBit == 1)
-						this.isRead = readMode
+						isRead = readMode
 
 						if (readMode == true) {
-							this.readAddressed = true
-							this.readRequested = true
+							readAddressed = true
+							readRequested = true
 						} else {
-							this.writeAddressed = true
+							writeAddressed = true
 						}
 
-						this.ackHighSeen = false
-						this.ackLowSeen = false
+						ackHighSeen = false
+						ackLowSeen = false
 						goto AddressAck
 					} else {
-						this.addressMatched = false
+						addressMatched = false
 						goto Idle
 					}
 				} else {
-					this.bitCount = this.bitCount + 1
+					bitCount = bitCount + 1
 					goto AddressBits
 				}
 			} else {
@@ -367,40 +367,40 @@ component I2CSlave
 		}
 
 		state AddressAck {
-			this.bus.scl_drive_low = 0b0
+			bus.scl_drive_low = 0b0
 
-			if (this.ackLowSeen == true) {
-				this.bus.sda_drive_low = 0b1
+			if (ackLowSeen == true) {
+				bus.sda_drive_low = 0b1
 			} else {
-				this.bus.sda_drive_low = 0b0
+				bus.sda_drive_low = 0b0
 			}
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldScl == 0b1 && sclNow == 0b0) {
-				if (this.ackHighSeen == true) {
-					this.bus.sda_drive_low = 0b0
-					this.shiftReg = 0x00
-					this.bitCount = 0
-					this.ackHighSeen = false
-					this.ackLowSeen = false
+				if (ackHighSeen == true) {
+					bus.sda_drive_low = 0b0
+					shiftReg = 0x00
+					bitCount = 0
+					ackHighSeen = false
+					ackLowSeen = false
 
 					if (readMode == true) {
-						byteValue = this.transmitByte as int
-						shiftAmount = 7 - this.bitCount
+						byteValue = transmitByte as int
+						shiftAmount = 7 - bitCount
 						bitValue = (byteValue >> shiftAmount) & 1
 
 						if (bitValue == 0) {
-							this.readSdaDriveLow = 0b1
-							this.bus.sda_drive_low = 0b1
+							readSdaDriveLow = 0b1
+							bus.sda_drive_low = 0b1
 						} else {
-							this.readSdaDriveLow = 0b0
-							this.bus.sda_drive_low = 0b0
+							readSdaDriveLow = 0b0
+							bus.sda_drive_low = 0b0
 						}
 
 						goto ReadDataBits
@@ -408,13 +408,13 @@ component I2CSlave
 						goto WriteDataBits
 					}
 				} else {
-					this.ackLowSeen = true
-					this.bus.sda_drive_low = 0b1
+					ackLowSeen = true
+					bus.sda_drive_low = 0b1
 					goto AddressAck
 				}
 			} elif (oldScl == 0b0 && sclNow == 0b1) {
-				if (this.ackLowSeen == true) {
-					this.ackHighSeen = true
+				if (ackLowSeen == true) {
+					ackHighSeen = true
 				}
 
 				goto AddressAck
@@ -424,56 +424,56 @@ component I2CSlave
 		}
 
 		state WriteDataBits {
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = 0b0
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = 0b0
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldSda == 0b1 && sdaNow == 0b0 && sclNow == 0b1) {
-				this.busActive = true
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.isRead = false
+				busActive = true
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				isRead = false
 				readMode = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
 				goto AddressBits
-			} elif (oldSda == 0b0 && sdaNow == 0b1 && sclNow == 0b1 && this.busActive == true) {
-				this.stopDetected = true
-				this.busActive = false
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
+			} elif (oldSda == 0b0 && sdaNow == 0b1 && sclNow == 0b1 && busActive == true) {
+				stopDetected = true
+				busActive = false
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
 				readMode = false
 				goto Idle
 			} elif (oldScl == 0b0 && sclNow == 0b1) {
-				nextShift = (this.shiftReg as int) << 1
+				nextShift = (shiftReg as int) << 1
 
 				if (sdaNow == 0b1) {
 					nextShift = nextShift | 1
 				}
 
-				this.shiftReg = nextShift as byte
+				shiftReg = nextShift as byte
 
-				if (this.bitCount == 7) {
-					this.receivedByte = nextShift as byte
-					this.byteReceived = true
-					this.bitCount = 0
-					this.ackHighSeen = false
-					this.ackLowSeen = false
+				if (bitCount == 7) {
+					receivedByte = nextShift as byte
+					byteReceived = true
+					bitCount = 0
+					ackHighSeen = false
+					ackLowSeen = false
 					goto WriteAck
 				} else {
-					this.bitCount = this.bitCount + 1
+					bitCount = bitCount + 1
 					goto WriteDataBits
 				}
 			} else {
@@ -482,36 +482,36 @@ component I2CSlave
 		}
 
 		state WriteAck {
-			this.bus.scl_drive_low = 0b0
+			bus.scl_drive_low = 0b0
 
-			if (this.ackLowSeen == true) {
-				this.bus.sda_drive_low = 0b1
+			if (ackLowSeen == true) {
+				bus.sda_drive_low = 0b1
 			} else {
-				this.bus.sda_drive_low = 0b0
+				bus.sda_drive_low = 0b0
 			}
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldScl == 0b1 && sclNow == 0b0) {
-				if (this.ackHighSeen == true) {
-					this.bus.sda_drive_low = 0b0
-					this.shiftReg = 0x00
-					this.ackHighSeen = false
-					this.ackLowSeen = false
+				if (ackHighSeen == true) {
+					bus.sda_drive_low = 0b0
+					shiftReg = 0x00
+					ackHighSeen = false
+					ackLowSeen = false
 					goto WriteDataBits
 				} else {
-					this.ackLowSeen = true
-					this.bus.sda_drive_low = 0b1
+					ackLowSeen = true
+					bus.sda_drive_low = 0b1
 					goto WriteAck
 				}
 			} elif (oldScl == 0b0 && sclNow == 0b1) {
-				if (this.ackLowSeen == true) {
-					this.ackHighSeen = true
+				if (ackLowSeen == true) {
+					ackHighSeen = true
 				}
 
 				goto WriteAck
@@ -521,60 +521,60 @@ component I2CSlave
 		}
 
 		state ReadDataBits {
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = this.readSdaDriveLow
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = readSdaDriveLow
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldSda == 0b1 && sdaNow == 0b0 && sclNow == 0b1) {
-				this.busActive = true
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.isRead = false
+				busActive = true
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				isRead = false
 				readMode = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
-				this.bus.sda_drive_low = 0b0
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
+				bus.sda_drive_low = 0b0
 				goto AddressBits
-			} elif (oldSda == 0b0 && sdaNow == 0b1 && sclNow == 0b1 && this.busActive == true) {
-				this.stopDetected = true
-				this.busActive = false
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
-				this.bus.sda_drive_low = 0b0
+			} elif (oldSda == 0b0 && sdaNow == 0b1 && sclNow == 0b1 && busActive == true) {
+				stopDetected = true
+				busActive = false
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
+				bus.sda_drive_low = 0b0
 				readMode = false
 				goto Idle
 			} elif (oldScl == 0b1 && sclNow == 0b0) {
-				byteValue = this.transmitByte as int
-				shiftAmount = 7 - this.bitCount
+				byteValue = transmitByte as int
+				shiftAmount = 7 - bitCount
 				bitValue = (byteValue >> shiftAmount) & 1
 
 				if (bitValue == 0) {
-					this.readSdaDriveLow = 0b1
-					this.bus.sda_drive_low = 0b1
+					readSdaDriveLow = 0b1
+					bus.sda_drive_low = 0b1
 				} else {
-					this.readSdaDriveLow = 0b0
-					this.bus.sda_drive_low = 0b0
+					readSdaDriveLow = 0b0
+					bus.sda_drive_low = 0b0
 				}
 
 				goto ReadDataBits
 			} elif (oldScl == 0b0 && sclNow == 0b1) {
-				if (this.bitCount == 7) {
-					this.bitCount = 0
+				if (bitCount == 7) {
+					bitCount = 0
 					goto ReadRelease
 				} else {
-					this.bitCount = this.bitCount + 1
+					bitCount = bitCount + 1
 					goto ReadDataBits
 				}
 			} else {
@@ -583,19 +583,19 @@ component I2CSlave
 		}
 
 		state ReadRelease {
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = this.readSdaDriveLow
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = readSdaDriveLow
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldScl == 0b1 && sclNow == 0b0) {
-				this.readSdaDriveLow = 0b0
-				this.bus.sda_drive_low = 0b0
+				readSdaDriveLow = 0b0
+				bus.sda_drive_low = 0b0
 				goto ReadAck
 			} else {
 				goto ReadRelease
@@ -603,43 +603,43 @@ component I2CSlave
 		}
 
 		state ReadAck {
-			this.bus.scl_drive_low = 0b0
-			this.bus.sda_drive_low = 0b0
+			bus.scl_drive_low = 0b0
+			bus.sda_drive_low = 0b0
 
-			oldScl = this.prevScl
-			oldSda = this.prevSda
-			sclNow = this.bus.scl
-			sdaNow = this.bus.sda
-			this.prevScl = sclNow
-			this.prevSda = sdaNow
+			oldScl = prevScl
+			oldSda = prevSda
+			sclNow = bus.scl
+			sdaNow = bus.sda
+			prevScl = sclNow
+			prevSda = sdaNow
 
 			if (oldSda == 0b1 && sdaNow == 0b0 && sclNow == 0b1) {
-				this.busActive = true
-				this.bitCount = 0
-				this.shiftReg = 0x00
-				this.addressMatched = false
-				this.isRead = false
+				busActive = true
+				bitCount = 0
+				shiftReg = 0x00
+				addressMatched = false
+				isRead = false
 				readMode = false
-				this.ackHighSeen = false
-				this.ackLowSeen = false
-				this.readSdaDriveLow = 0b0
+				ackHighSeen = false
+				ackLowSeen = false
+				readSdaDriveLow = 0b0
 				goto AddressBits
 			} elif (oldScl == 0b0 && sclNow == 0b1) {
-				this.transmittedByte = true
-				this.transmitAcked = (sdaNow == 0b0)
+				transmittedByte = true
+				transmitAcked = (sdaNow == 0b0)
 
 				if (sdaNow == 0b0) {
-					if (this.hasNextTransmitByte == true) {
-						this.transmitByte = this.nextTransmitByte
-						this.hasNextTransmitByte = false
+					if (hasNextTransmitByte == true) {
+						transmitByte = nextTransmitByte
+						hasNextTransmitByte = false
 					}
 
-					this.bitCount = 0
-					this.readSdaDriveLow = 0b0
+					bitCount = 0
+					readSdaDriveLow = 0b0
 					goto ReadDataBits
 				} else {
-					this.busActive = false
-					this.addressMatched = false
+					busActive = false
+					addressMatched = false
 					readMode = false
 					goto Idle
 				}

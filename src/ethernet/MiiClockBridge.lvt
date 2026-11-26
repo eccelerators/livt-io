@@ -54,15 +54,26 @@ component MiiClockBridge<CAPACITY: int>
 		this.writeValid = writeValid
 		this.writeData = writeData
 		this.readReady = readReady
-		this.context = writeDomain
-		this.readContext = readDomain
-		this.writeStartup = new MiiClearEndpoint(this.context, tokens.readCleared)
-		this.readStartup = new MiiClearEndpoint(readContext, tokens.writeCleared)
-		this.output = new MiiReadBuffer(readContext, readActive,
-			tokens.popValid, tokens.popData, readReady)
-		this.tokens = new AsyncFifo<logic[11], CAPACITY, MiiFifoStorage<logic[11], CAPACITY>>(
-			this.context, readContext, writeStartup.clear, readClear,
-			push, writeData, output.pop)
+		context = writeDomain
+		readContext = readDomain
+		writeStartup = new MiiClearEndpoint(context, tokens.readCleared)
+		readStartup = new MiiClearEndpoint(readContext, tokens.writeCleared)
+		output = new MiiReadBuffer(
+			readContext,
+			readActive,
+			tokens.popValid,
+			tokens.popData,
+			readReady
+		)
+		tokens = new AsyncFifo<logic[11], CAPACITY, MiiFifoStorage<logic[11], CAPACITY>>(
+			context,
+			readContext,
+			writeStartup.clear,
+			readClear,
+			push,
+			writeData,
+			output.pop
+		)
 	}
 
 	/**
@@ -70,11 +81,11 @@ component MiiClockBridge<CAPACITY: int>
 	 */
 	process Ports[]()
 	{
-		this.readActive = readStartup.active
-		this.readClear = readStartup.clear
-		this.push = writeValid && writeStartup.active
-		this.writeReady = writeStartup.active && !tokens.full && context.rst == 0b0
-		this.readValid = output.valid
-		this.readData = output.data
+		readActive = readStartup.active
+		readClear = readStartup.clear
+		push = writeValid && writeStartup.active
+		writeReady = writeStartup.active && !tokens.full && context.rst == 0b0
+		readValid = output.valid
+		readData = output.data
 	}
 }

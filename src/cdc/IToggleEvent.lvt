@@ -1,0 +1,16 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for notifications whose producer toggles a persistent phase per event,
+ * rather than emitting a potentially too-short pulse. Use acknowledgement if
+ * the producer must wait for a busy consumer.
+ * Toggle-encoded events. Each transition represents one event.
+ * At least two destination cycles between transitions is the minimum contract;
+ * an adapter may require a larger interval. No backpressure or lossless guarantee.
+ * Both sides establish zero as the initial phase before enabling traffic.
+ */
+interface IToggleEvent
+{
+	@ToggleEvent(MinSpacing = 2)
+	event: out logic
+}

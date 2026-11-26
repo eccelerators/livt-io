@@ -14,8 +14,8 @@ component I2CRegisterSlaveSmokeBus : I2CBus
 	 */
 	new()
 	{
-		this.scl = 0b1
-		this.sda = 0b1
+		scl = 0b1
+		sda = 0b1
 	}
 }
 
@@ -36,8 +36,8 @@ component I2CRegisterSlaveTest
 	 */
 	new()
 	{
-		this.bus = new I2CRegisterSlaveSmokeBus()
-		this.registers = new I2CRegisterSlave(this.bus, 0x42)
+		bus = new I2CRegisterSlaveSmokeBus()
+		registers = new I2CRegisterSlave(bus, 0x42)
 	}
 
 	/**
@@ -46,9 +46,9 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestInitialPointerState()
 	{
-		assert this.registers.HasPointer() == false
-		assert this.registers.GetPointer() == 0x00
-		assert this.registers.HasWrittenRegister() == false
+		assert registers.HasPointer() == false
+		assert registers.GetPointer() == 0x00
+		assert registers.HasWrittenRegister() == false
 	}
 
 	/**
@@ -57,11 +57,11 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestSetAndGetRegister()
 	{
-		this.registers.SetRegister(0x10, 0xAB)
-		this.registers.SetRegister(0x80, 0xCD)
+		registers.SetRegister(0x10, 0xAB)
+		registers.SetRegister(0x80, 0xCD)
 
-		assert this.registers.GetRegister(0x10) == 0xAB
-		assert this.registers.GetRegister(0x80) == 0xCD
+		assert registers.GetRegister(0x10) == 0xAB
+		assert registers.GetRegister(0x80) == 0xCD
 	}
 
 	/**
@@ -70,15 +70,15 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestPointerCanBeSetAndCleared()
 	{
-		this.registers.SetPointer(0x21)
+		registers.SetPointer(0x21)
 
-		assert this.registers.HasPointer() == true
-		assert this.registers.GetPointer() == 0x21
+		assert registers.HasPointer() == true
+		assert registers.GetPointer() == 0x21
 
-		this.registers.ClearPointer()
+		registers.ClearPointer()
 
-		assert this.registers.HasPointer() == false
-		assert this.registers.GetPointer() == 0x00
+		assert registers.HasPointer() == false
+		assert registers.GetPointer() == 0x00
 	}
 
 	/**
@@ -87,11 +87,11 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestClearWrittenRegisterFlag()
 	{
-		this.registers.ClearWrittenRegister()
+		registers.ClearWrittenRegister()
 
-		assert this.registers.HasWrittenRegister() == false
-		assert this.registers.GetWrittenRegister() == 0x00
-		assert this.registers.GetWrittenValue() == 0x00
+		assert registers.HasWrittenRegister() == false
+		assert registers.GetWrittenRegister() == 0x00
+		assert registers.GetWrittenValue() == 0x00
 	}
 
 	/**
@@ -100,26 +100,26 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestAcceptWriteByteSelectsPointerThenWritesAndIncrements()
 	{
-		this.registers.AcceptWriteByte(0x10)
+		registers.AcceptWriteByte(0x10)
 
-		assert this.registers.HasPointer() == true
-		assert this.registers.GetPointer() == 0x10
-		assert this.registers.HasWrittenRegister() == false
+		assert registers.HasPointer() == true
+		assert registers.GetPointer() == 0x10
+		assert registers.HasWrittenRegister() == false
 
-		this.registers.AcceptWriteByte(0xAB)
+		registers.AcceptWriteByte(0xAB)
 
-		assert this.registers.GetRegister(0x10) == 0xAB
-		assert this.registers.GetPointer() == 0x11
-		assert this.registers.HasWrittenRegister() == true
-		assert this.registers.GetWrittenRegister() == 0x10
-		assert this.registers.GetWrittenValue() == 0xAB
+		assert registers.GetRegister(0x10) == 0xAB
+		assert registers.GetPointer() == 0x11
+		assert registers.HasWrittenRegister() == true
+		assert registers.GetWrittenRegister() == 0x10
+		assert registers.GetWrittenValue() == 0xAB
 
-		this.registers.AcceptWriteByte(0xCD)
+		registers.AcceptWriteByte(0xCD)
 
-		assert this.registers.GetRegister(0x11) == 0xCD
-		assert this.registers.GetPointer() == 0x12
-		assert this.registers.GetWrittenRegister() == 0x11
-		assert this.registers.GetWrittenValue() == 0xCD
+		assert registers.GetRegister(0x11) == 0xCD
+		assert registers.GetPointer() == 0x12
+		assert registers.GetWrittenRegister() == 0x11
+		assert registers.GetWrittenValue() == 0xCD
 	}
 
 	/**
@@ -128,13 +128,13 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestAcceptWriteByteWrapsPointer()
 	{
-		this.registers.SetPointer(0xFF)
-		this.registers.AcceptWriteByte(0x5A)
+		registers.SetPointer(0xFF)
+		registers.AcceptWriteByte(0x5A)
 
-		assert this.registers.GetRegister(0xFF) == 0x5A
-		assert this.registers.GetPointer() == 0x00
-		assert this.registers.GetWrittenRegister() == 0xFF
-		assert this.registers.GetWrittenValue() == 0x5A
+		assert registers.GetRegister(0xFF) == 0x5A
+		assert registers.GetPointer() == 0x00
+		assert registers.GetWrittenRegister() == 0xFF
+		assert registers.GetWrittenValue() == 0x5A
 	}
 
 	/**
@@ -143,14 +143,14 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestCurrentRegisterFollowsPointer()
 	{
-		this.registers.SetRegister(0x22, 0x66)
-		this.registers.SetPointer(0x22)
+		registers.SetRegister(0x22, 0x66)
+		registers.SetPointer(0x22)
 
-		assert this.registers.GetCurrentRegister() == 0x66
+		assert registers.GetCurrentRegister() == 0x66
 
-		this.registers.PrepareReadByte()
+		registers.PrepareReadByte()
 
-		assert this.registers.GetCurrentRegister() == 0x66
+		assert registers.GetCurrentRegister() == 0x66
 	}
 
 	/**
@@ -159,18 +159,18 @@ component I2CRegisterSlaveTest
 	@Test
 	fn TestHandleTransmittedByteAdvancesOnlyOnAck()
 	{
-		this.registers.SetRegister(0x40, 0x11)
-		this.registers.SetRegister(0x41, 0x22)
-		this.registers.SetPointer(0x40)
+		registers.SetRegister(0x40, 0x11)
+		registers.SetRegister(0x41, 0x22)
+		registers.SetPointer(0x40)
 
-		this.registers.HandleTransmittedByte(true)
+		registers.HandleTransmittedByte(true)
 
-		assert this.registers.GetPointer() == 0x41
-		assert this.registers.GetCurrentRegister() == 0x22
+		assert registers.GetPointer() == 0x41
+		assert registers.GetCurrentRegister() == 0x22
 
-		this.registers.HandleTransmittedByte(false)
+		registers.HandleTransmittedByte(false)
 
-		assert this.registers.GetPointer() == 0x41
-		assert this.registers.GetCurrentRegister() == 0x22
+		assert registers.GetPointer() == 0x41
+		assert registers.GetCurrentRegister() == 0x22
 	}
 }

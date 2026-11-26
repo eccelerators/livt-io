@@ -9,7 +9,13 @@ namespace Livt.IO
  * ADDRESS must represent every index as an unsigned value of at most 32 bits.
  * STYLE is a synthesis hint, independent of the access and reset contract.
  */
-component SynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = MemoryStyle.Auto> : ISynchronousRam<T, ADDRESS, RamGeometry<CAPACITY>>
+component SynchronousRam<
+	T,
+	ADDRESS,
+	CAPACITY: int = 64,
+	STYLE: MemoryStyle = MemoryStyle.Auto
+> :
+	ISynchronousRam<T, ADDRESS, RamGeometry<CAPACITY>>
 {
 	static assert CAPACITY > 0, "RAM capacity must be positive"
 
@@ -29,7 +35,7 @@ component SynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = Me
 	 */
 	process Output[]()
 	{
-		this.readData = this.response
+		readData = response
 	}
 
 	/**
@@ -37,16 +43,14 @@ component SynchronousRam<T, ADDRESS, CAPACITY: int = 64, STYLE: MemoryStyle = Me
 	 */
 	process Update()
 	{
-		state Tick {
-			if (this.enable && (this.address as uint) < (CAPACITY as uint)) {
-				if (!this.writeEnable) {
-					response = storage[this.address as uint]
+		state {
+			if (enable && (address as uint) < (CAPACITY as uint)) {
+				if (!writeEnable) {
+					response = storage[address as uint]
 				} else {
-					storage[this.address as uint] = this.writeData
+					storage[address as uint] = writeData
 				}
 			}
-
-			goto Tick
 		}
 	}
 }

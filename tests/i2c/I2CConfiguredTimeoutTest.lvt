@@ -18,8 +18,8 @@ component I2CConfiguredTimeoutTest
 	 */
 	new()
 	{
-		this.bus = new I2CTimeoutBus()
-		this.master = new I2CMaster<100000Hz, 40us>(this.bus)
+		bus = new I2CTimeoutBus()
+		master = new I2CMaster<100000Hz, 40us>(bus)
 	}
 
 	/**
@@ -29,13 +29,13 @@ component I2CConfiguredTimeoutTest
 	{
 		var attempts = 0
 
-		while (this.master.IsBusy() && attempts < 20000) {
+		while (master.IsBusy() && attempts < 20000) {
 			state {
 				attempts++
 			}
 		}
 
-		assert !this.master.IsBusy()
+		assert !master.IsBusy()
 	}
 
 	/**
@@ -45,54 +45,54 @@ component I2CConfiguredTimeoutTest
 	fn TimesOutAndRecovers()
 	{
 		for (var command = 0; command < 4; command++) {
-			this.bus.HoldClock()
+			bus.HoldClock()
 			Simulation.Wait(10)
-			var start = this.bus.Ticks()
+			var start = bus.Ticks()
 			var accepted = false
 
 			match (command)
 			{
 				0 =>
 				{
-					accepted = this.master.BeginStart()
+					accepted = master.BeginStart()
 				}
 				1 =>
 				{
-					accepted = this.master.BeginStop()
+					accepted = master.BeginStop()
 				}
 				2 =>
 				{
-					accepted = this.master.BeginWriteByte(0x00)
+					accepted = master.BeginWriteByte(0x00)
 				}
 				_ =>
 				{
-					accepted = this.master.BeginReadByte(false)
+					accepted = master.BeginReadByte(false)
 				}
 			}
 
 			assert accepted
-			this.WaitForCommand()
-			var elapsed = this.bus.Ticks() - start
+			WaitForCommand()
+			var elapsed = bus.Ticks() - start
 			assert elapsed >= 4000
 			assert elapsed < 6200
-			assert this.master.HasResult()
-			assert this.master.HasTimedOut()
-			assert !this.master.WasAckReceived()
-			assert !this.master.WasNackReceived()
-			assert this.master.GetReadByte() == 0x00
-			assert this.bus.LinesReleased()
+			assert master.HasResult()
+			assert master.HasTimedOut()
+			assert !master.WasAckReceived()
+			assert !master.WasNackReceived()
+			assert master.GetReadByte() == 0x00
+			assert bus.LinesReleased()
 
-			this.bus.ReleaseClock()
+			bus.ReleaseClock()
 			Simulation.Wait(10)
-			assert this.master.BeginStart()
-			assert !this.master.HasTimedOut()
-			this.WaitForCommand()
-			assert this.master.HasResult()
-			assert !this.master.HasTimedOut()
-			assert this.master.BeginStop()
-			this.WaitForCommand()
-			assert !this.master.HasTimedOut()
-			assert this.bus.LinesReleased()
+			assert master.BeginStart()
+			assert !master.HasTimedOut()
+			WaitForCommand()
+			assert master.HasResult()
+			assert !master.HasTimedOut()
+			assert master.BeginStop()
+			WaitForCommand()
+			assert !master.HasTimedOut()
+			assert bus.LinesReleased()
 		}
 	}
 }

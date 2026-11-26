@@ -9,28 +9,40 @@ namespace Livt.IO
  */
 component MiiCompletionReceiver
 {
-    source: MiiTransmitter
-    meta: bool
-    synchronized: bool
-    public acknowledged: out bool
-    public fault: out bool
+	// Borrowed PHY transmitter with a held completion/fault pair.
+	source: MiiTransmitter
 
-    new(domain: IContext, source: MiiTransmitter)
-    {
-        context = domain
-        this.source = source
-    }
+	// Two destination-clock samples; only the final sample controls completion.
+	meta: bool
+	synchronized: bool
 
-    process Receive()
-    {
-        state {
-            if (synchronized != acknowledged) {
-                fault = cross source.fault
-                acknowledged = synchronized
-            }
-            var previous = meta
-            meta = cross source.acknowledged
-            synchronized = previous
-        }
-    }
+	// Registered destination-domain completion and bundled fault result.
+	public acknowledged: out bool
+	public fault: out bool
+
+	/**
+	 * Borrows the destination context and the transmitter whose completion is observed.
+	 */
+	new(domain: IContext, source: MiiTransmitter)
+	{
+		context = domain
+		this.source = source
+	}
+
+	/**
+	 * Samples the transmitter completion into the receiving domain before exposing it.
+	 */
+	process Receive()
+	{
+		state {
+			if (synchronized != acknowledged) {
+				fault = cross source.fault
+				acknowledged = synchronized
+			}
+
+			var previous = meta
+			meta = cross source.acknowledged
+			synchronized = previous
+		}
+	}
 }

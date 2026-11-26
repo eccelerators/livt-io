@@ -1,0 +1,72 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Use for occasional commands, configuration updates or coherent status words
+ * when the producer can wait for acknowledgement. Prefer StreamSynchronizer for
+ * sustained traffic, or ToggleSynchronizer for unacknowledged event observations.
+ *
+ * Four phases: raise writeRequest with stable writeData; wait for acknowledge;
+ * lower writeRequest; wait for acknowledge low before the next transfer. Data
+ * stays stable through completion. Exactly one transfer may be outstanding.
+ * The destination accepts on readValid && readReady; data stays stable while
+ * stalled. Acknowledgement returns only after that acceptance.
+ * Wire cycle-level status/data through a combinational process before clocked
+ * consumption; scheduled component-field access adds sampling latency.
+ *
+ * Both domains must reset together with traffic stopped. Reset aborts a transfer;
+ * wait for both domains to restart with request/acknowledge low before retrying.
+ * A stopped clock stalls progress; the producer must keep its request/data held.
+ * Payload settling and physical bundled-data timing remain integration duties.
+ */
+component HandshakeSynchronizer<T>
+{
+	// Owned destination receiver and return-path control synchronizer.
+	receiver: HandshakeReceiver<T>
+	completion: ClockedLevelReceiver
+
+	// Borrowed destination identity retained for output provenance.
+	readOrigin: IContext
+
+	// Write-domain completion and read-domain payload handshake.
+	public acknowledge: out bool
+	@RefContext(readOrigin)
+	public readValid: out bool
+	@RefContext(readOrigin)
+	public readData: out T
+
+	/**
+	 * Borrows both clock/reset contexts and binds live request, payload and ready signals.
+	 * Owns the destination receiver and the returning acknowledgement synchronizer.
+	 * The producer must hold the payload until the four-phase handshake completes.
+	 */
+	new(
+		writeDomain: IContext,
+		readDomain: IContext,
+		@RefContext(writeDomain) writeRequest: in bool,
+		@RefContext(writeDomain) writeData: in T,
+		@RefContext(readDomain) readReady: in bool
+	)
+	{
+		context = writeDomain
+		readOrigin = readDomain
+		receiver = new HandshakeReceiver<T>(
+			readDomain,
+			writeDomain,
+			writeRequest,
+			writeData,
+			readReady
+		)
+		completion = new ClockedLevelReceiver(writeDomain, readDomain, receiver.acknowledge)
+	}
+
+	/**
+	 * Connects acknowledgement to the write domain and valid/data to the read domain.
+	 * These combinational connections do not add handshake latency.
+	 */
+	process Ports[]()
+	{
+		acknowledge = completion.value && context.rst == 0b0
+		readValid = receiver.valid
+		readData = receiver.data
+	}
+}

@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.9.0
+
+### Added
+
+- A custom crossing guide covering interchangeable Livt and opaque receivers,
+  interface/generic composition, custom protocol contracts and physical
+  verification responsibilities.
+
+- A coherent four-phase handshake adapter for occasional acknowledged transfers
+  and a buffered stream adapter with backpressure and selectable FIFO storage.
+  Both expose explicit source/destination contexts and coordinated-reset contracts.
+- A Livt regression example covering cycle-level adapter wiring and ordered,
+  exactly-once payload delivery, plus use-case guidance for CDC components.
+
+- Toggle-event synchronization with a continuous two-stage receiver and one-cycle
+  destination pulses, explicit source spacing guarantees and coordinated startup.
+
+- A typed external reset conditioner with asynchronous assertion and synchronized
+  release by default, configurable polarity/depth, and explicit synchronous
+  assertion support. Conditioning is independent of downstream reset policy.
+
+- Continuous level synchronization with configurable destination-stage depth,
+  zero startup and destination-context reset behavior.
+
+- Typed level, toggle-event, handshake and stream endpoint contracts, with
+  documented transfer, startup and reset requirements.
+- Endpoint protocol documentation distinguishing contracts from CDC hardware.
+
+- A use-case guide linking synchronization examples, transfer contracts and an
+  executable Livt handshake/stream example. CDC guides ship with the package.
+
+### Changed
+
+- Configure reset input polarity and assertion timing with `ResetPolarity` and
+  `ResetAssertionMode` instead of positional booleans. Defaults and hardware
+  behavior remain unchanged; explicit boolean arguments must use enum values.
+- Standardized source and test layout, simplified single-state processes, and
+  clarified ownership and timing contracts for synchronization and Ethernet components.
+- Use `Livt.Collections 1.4.5` to preserve asynchronous FIFO endpoint contexts.
+- Include clock-domain crossing components in package discovery metadata.
+
+### Compatibility
+
+- Existing UART, memory and bus APIs remain unchanged. CDC components require
+  compiler support for asynchronous contexts, context references and endpoint
+  protocols; older compilers without these features are not supported.
+- Handshake and stream adapters are instantiated explicitly. Applications remain
+  responsible for reset coordination, source timing guarantees and physical CDC
+  qualification.
+
 ## 1.8.3
 
 ### Changed

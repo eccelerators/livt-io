@@ -25,7 +25,10 @@ component BufferedUartApiTest
 	 */
 	new()
 	{
-		this.uart = new BufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(this.loopback_line, this.loopback_line)
+		uart = new BufferedUart<64, 64, UartDataBits.Eight, UartParity.None, UartStopBits.One, 1MHz>(
+			loopback_line,
+			loopback_line
+		)
 	}
 
 	/**
@@ -35,19 +38,19 @@ component BufferedUartApiTest
 	fn TestSendQueuesWholeMessage()
 	{
 		var message = "Hi".Encode()
-		var sent = this.uart.Send(message)
+		var sent = uart.Send(message)
 		assert sent == 2
 
 		Simulation.Wait(TICKS_PER_BIT * 25)
 
-		assert this.uart.GetReceiveCount() > 0
+		assert uart.GetReceiveCount() > 0
 		var receivedByte1: byte
-		assert this.uart.TryReceive(receivedByte1) == true
+		assert uart.TryReceive(receivedByte1) == true
 		assert receivedByte1 == 0x48
 		var receivedByte2: byte
-		assert this.uart.TryReceive(receivedByte2) == true
+		assert uart.TryReceive(receivedByte2) == true
 		assert receivedByte2 == 0x69
-		assert this.uart.GetReceiveCount() == 0
+		assert uart.GetReceiveCount() == 0
 	}
 
 	/**
@@ -57,8 +60,8 @@ component BufferedUartApiTest
 	fn TestSendEmptyMessage()
 	{
 		var message = "".Encode()
-		assert this.uart.Send(message) == 0
-		assert this.uart.GetTransmitSpace() == 64
+		assert uart.Send(message) == 0
+		assert uart.GetTransmitSpace() == 64
 	}
 
 	/**
@@ -67,18 +70,18 @@ component BufferedUartApiTest
 	@Test
 	fn TestForwardsBufferedApi()
 	{
-		assert this.uart.GetReceiveCount() == 0
-		assert this.uart.GetTransmitSpace() == 64
-		assert this.uart.IsTransmitting() == false
+		assert uart.GetReceiveCount() == 0
+		assert uart.GetTransmitSpace() == 64
+		assert uart.IsTransmitting() == false
 
-		assert this.uart.TryTransmit(0x33) == true
-		assert this.uart.TryTransmit(0x34) == true
-		assert this.uart.GetTransmitSpace() < 64
+		assert uart.TryTransmit(0x33) == true
+		assert uart.TryTransmit(0x34) == true
+		assert uart.GetTransmitSpace() < 64
 
-		this.uart.ClearTransmitBuffer()
-		assert this.uart.GetTransmitSpace() == 64
+		uart.ClearTransmitBuffer()
+		assert uart.GetTransmitSpace() == 64
 
-		this.uart.ClearReceiveBuffer()
-		assert this.uart.GetReceiveCount() == 0
+		uart.ClearReceiveBuffer()
+		assert uart.GetReceiveCount() == 0
 	}
 }

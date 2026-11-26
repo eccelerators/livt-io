@@ -1,4 +1,5 @@
 namespace Livt.IO.Tests
+
 using Livt.IO
 
 @Test
@@ -8,9 +9,11 @@ component EthernetCrcTest
 	fn MatchesPublishedCheckAndResidue()
 	{
 		var crc: logic[32] = 0xFFFFFFFF
+
 		for (var value = 0x31; value <= 0x39; value++) {
 			crc = EthernetCrc.Update(crc, value as byte)
 		}
+
 		assert (~crc) == 0xCBF43926
 		crc = EthernetCrc.Update(crc, 0x26)
 		crc = EthernetCrc.Update(crc, 0x39)

@@ -1,0 +1,100 @@
+namespace Livt.IO.Cdc
+
+/**
+ * Internal ready/valid adapter for a FIFO with registered, unstalled read replies.
+ * Use when a response can arrive after the consumer deasserts ready. Two slots
+ * reserve space before each pop and keep the visible head stable during stalls.
+ */
+component StreamReadBuffer<T>
+{
+	// Live startup, FIFO response and consumer flow-control inputs.
+	active: bool
+	responseValid: bool
+	response: T
+	ready: bool
+
+	// Two owned payload slots and current occupancy.
+	first: T
+	second: T
+	count: logic[2]
+
+	// FIFO request and oldest visible payload, computed without extra stages.
+	public pop: out bool
+	public valid: out bool
+	public data: out T
+
+	/**
+	 * Binds the destination clock and live FIFO response and consumer-ready signals.
+	 * Owns two payload slots; the FIFO must return one response for every accepted pop.
+	 */
+	new(
+		domain: IContext,
+		active: in bool,
+		responseValid: in bool,
+		response: in T,
+		ready: in bool
+	)
+	{
+		context = domain
+		this.active = active
+		this.responseValid = responseValid
+		this.response = response
+		this.ready = ready
+	}
+
+	/**
+	 * Reserves room for the pending FIFO response before issuing another pop.
+	 * Exposes the oldest buffered payload while respecting consumer backpressure.
+	 */
+	process Ports[]()
+	{
+		valid = active && count != 0 && context.rst == 0b0
+		data = first
+		var reserved = (count as uint) as int
+
+		if (responseValid) {
+			reserved++
+		}
+
+		if (valid && ready) {
+			reserved--
+		}
+
+		pop = active && reserved < 2 && context.rst == 0b0
+	}
+
+	/**
+	 * Consumes the visible head and appends a FIFO response at each clock edge.
+	 * Local next-state values preserve ordering when both operations occur together.
+	 */
+	process Buffer()
+	{
+		state {
+			if (!active) {
+				count = 0
+			} else {
+				// Locals explicitly compute next occupancy and head selection.
+				var next = (count as uint) as int
+
+				if (valid && ready) {
+					first = second
+					next--
+				}
+
+				if (responseValid) {
+					assert next < 2
+
+					if (next == 0) {
+						first = response
+					} else {
+						second = response
+					}
+
+					next++
+				}
+
+				count = next as logic[2]
+			}
+		}
+	}
+}

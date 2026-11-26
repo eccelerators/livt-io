@@ -14,8 +14,8 @@ component ResolvedI2CTestBus : I2CBus
 	 */
 	new()
 	{
-		this.scl = 0b1
-		this.sda = 0b1
+		scl = 0b1
+		sda = 0b1
 	}
 
 	/**
@@ -24,16 +24,16 @@ component ResolvedI2CTestBus : I2CBus
 	process ResolveLines()
 	{
 		state {
-			if (this.scl_drive_low == 0b1) {
-				this.scl = 0b0
+			if (scl_drive_low == 0b1) {
+				scl = 0b0
 			} else {
-				this.scl = 0b1
+				scl = 0b1
 			}
 
-			if (this.sda_drive_low == 0b1) {
-				this.sda = 0b0
+			if (sda_drive_low == 0b1) {
+				sda = 0b0
 			} else {
-				this.sda = 0b1
+				sda = 0b1
 			}
 		}
 	}
@@ -58,10 +58,10 @@ component I2CIntegrationTest
 	 */
 	new()
 	{
-		this.bus = new ResolvedI2CTestBus()
-		this.combiner = new I2CBusCombiner(this.bus)
-		this.master = new I2CMaster(this.combiner.controller)
-		this.slave = new I2CSlave(this.combiner.target, 0x42)
+		bus = new ResolvedI2CTestBus()
+		combiner = new I2CBusCombiner(bus)
+		master = new I2CMaster(combiner.controller)
+		slave = new I2CSlave(combiner.target, 0x42)
 	}
 
 	/**
@@ -70,9 +70,8 @@ component I2CIntegrationTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 	}
 
@@ -81,11 +80,11 @@ component I2CIntegrationTest
 	 */
 	fn RunStart()
 	{
-		var accepted: bool = this.master.BeginStart()
+		var accepted: bool = master.BeginStart()
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		master.ClearResult()
 	}
 
 	/**
@@ -93,11 +92,11 @@ component I2CIntegrationTest
 	 */
 	fn RunStop()
 	{
-		var accepted: bool = this.master.BeginStop()
+		var accepted: bool = master.BeginStop()
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		master.ClearResult()
 	}
 
 	/**
@@ -106,12 +105,12 @@ component I2CIntegrationTest
 	 */
 	fn RunWriteAddress(address: byte) bool
 	{
-		var accepted: bool = this.master.BeginWriteAddress(address)
+		var accepted: bool = master.BeginWriteAddress(address)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -121,12 +120,12 @@ component I2CIntegrationTest
 	 */
 	fn RunReadAddress(address: byte) bool
 	{
-		var accepted: bool = this.master.BeginReadAddress(address)
+		var accepted: bool = master.BeginReadAddress(address)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -136,12 +135,12 @@ component I2CIntegrationTest
 	 */
 	fn RunWriteByte(value: byte) bool
 	{
-		var accepted: bool = this.master.BeginWriteByte(value)
+		var accepted: bool = master.BeginWriteByte(value)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -151,12 +150,12 @@ component I2CIntegrationTest
 	 */
 	fn RunReadByte(sendAck: bool) byte
 	{
-		var accepted: bool = this.master.BeginReadByte(sendAck)
+		var accepted: bool = master.BeginReadByte(sendAck)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var value: byte = this.master.GetReadByte()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var value: byte = master.GetReadByte()
+		master.ClearResult()
 		return value
 	}
 
@@ -166,21 +165,21 @@ component I2CIntegrationTest
 	@Test
 	fn TestMasterWritesByteToSlave()
 	{
-		this.slave.ClearAddressMatch()
-		this.slave.ClearReceivedByte()
+		slave.ClearAddressMatch()
+		slave.ClearReceivedByte()
 
-		this.RunStart()
-		var addressAck: bool = this.RunWriteAddress(0x42)
-		assert this.slave.HasAddressMatch() == true
-		var dataAck: bool = this.RunWriteByte(0xA5)
-		this.RunStop()
+		RunStart()
+		var addressAck: bool = RunWriteAddress(0x42)
+		assert slave.HasAddressMatch() == true
+		var dataAck: bool = RunWriteByte(0xA5)
+		RunStop()
 
 		assert addressAck == true
 		assert dataAck == true
-		assert this.slave.HasAddressMatch() == true
-		assert this.slave.WasWriteAddressed() == true
-		assert this.slave.HasReceivedByte() == true
-		assert this.slave.GetReceivedByte() == 0xA5
+		assert slave.HasAddressMatch() == true
+		assert slave.WasWriteAddressed() == true
+		assert slave.HasReceivedByte() == true
+		assert slave.GetReceivedByte() == 0xA5
 	}
 }
 
@@ -203,10 +202,10 @@ component I2CReadIntegrationTest
 	 */
 	new()
 	{
-		this.bus = new ResolvedI2CTestBus()
-		this.combiner = new I2CBusCombiner(this.bus)
-		this.master = new I2CMaster(this.combiner.controller)
-		this.slave = new I2CSlave(this.combiner.target, 0x42)
+		bus = new ResolvedI2CTestBus()
+		combiner = new I2CBusCombiner(bus)
+		master = new I2CMaster(combiner.controller)
+		slave = new I2CSlave(combiner.target, 0x42)
 	}
 
 	/**
@@ -215,9 +214,8 @@ component I2CReadIntegrationTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 	}
 
@@ -226,11 +224,11 @@ component I2CReadIntegrationTest
 	 */
 	fn RunStart()
 	{
-		var accepted: bool = this.master.BeginStart()
+		var accepted: bool = master.BeginStart()
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		master.ClearResult()
 	}
 
 	/**
@@ -238,11 +236,11 @@ component I2CReadIntegrationTest
 	 */
 	fn RunStop()
 	{
-		var accepted: bool = this.master.BeginStop()
+		var accepted: bool = master.BeginStop()
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		master.ClearResult()
 	}
 
 	/**
@@ -251,12 +249,12 @@ component I2CReadIntegrationTest
 	 */
 	fn RunReadAddress(address: byte) bool
 	{
-		var accepted: bool = this.master.BeginReadAddress(address)
+		var accepted: bool = master.BeginReadAddress(address)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -266,12 +264,12 @@ component I2CReadIntegrationTest
 	 */
 	fn RunReadByte(sendAck: bool) byte
 	{
-		var accepted: bool = this.master.BeginReadByte(sendAck)
+		var accepted: bool = master.BeginReadByte(sendAck)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var value: byte = this.master.GetReadByte()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var value: byte = master.GetReadByte()
+		master.ClearResult()
 		return value
 	}
 
@@ -281,22 +279,22 @@ component I2CReadIntegrationTest
 	@Test
 	fn TestMasterReadsByteFromSlave()
 	{
-		this.slave.ClearAddressMatch()
-		this.slave.ClearReadRequested()
-		this.slave.ClearTransmittedByte()
-		this.slave.SetTransmitByte(0x5A)
+		slave.ClearAddressMatch()
+		slave.ClearReadRequested()
+		slave.ClearTransmittedByte()
+		slave.SetTransmitByte(0x5A)
 
-		this.RunStart()
-		var addressAck: bool = this.RunReadAddress(0x42)
-		var value: byte = this.RunReadByte(false)
-		this.RunStop()
+		RunStart()
+		var addressAck: bool = RunReadAddress(0x42)
+		var value: byte = RunReadByte(false)
+		RunStop()
 
 		assert addressAck == true
-		assert this.slave.HasAddressMatch() == true
-		assert this.slave.WasReadAddressed() == true
+		assert slave.HasAddressMatch() == true
+		assert slave.WasReadAddressed() == true
 		assert value == 0x5A
-		assert this.slave.HasTransmittedByte() == true
-		assert this.slave.WasTransmitAcked() == false
+		assert slave.HasTransmittedByte() == true
+		assert slave.WasTransmitAcked() == false
 	}
 }
 
@@ -319,10 +317,10 @@ component I2CRegisterIntegrationTest
 	 */
 	new()
 	{
-		this.bus = new ResolvedI2CTestBus()
-		this.combiner = new I2CBusCombiner(this.bus)
-		this.master = new I2CMaster(this.combiner.controller)
-		this.registers = new I2CRegisterSlave(this.combiner.target, 0x42)
+		bus = new ResolvedI2CTestBus()
+		combiner = new I2CBusCombiner(bus)
+		master = new I2CMaster(combiner.controller)
+		registers = new I2CRegisterSlave(combiner.target, 0x42)
 	}
 
 	/**
@@ -331,9 +329,8 @@ component I2CRegisterIntegrationTest
 	 */
 	fn WaitForCommand()
 	{
-		while (this.master.IsBusy()) {
-			state {
-			}
+		while (master.IsBusy()) {
+			state {}
 		}
 	}
 
@@ -342,11 +339,11 @@ component I2CRegisterIntegrationTest
 	 */
 	fn RunStart()
 	{
-		var accepted: bool = this.master.BeginStart()
+		var accepted: bool = master.BeginStart()
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		master.ClearResult()
 	}
 
 	/**
@@ -354,11 +351,11 @@ component I2CRegisterIntegrationTest
 	 */
 	fn RunStop()
 	{
-		var accepted: bool = this.master.BeginStop()
+		var accepted: bool = master.BeginStop()
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		master.ClearResult()
 	}
 
 	/**
@@ -367,12 +364,12 @@ component I2CRegisterIntegrationTest
 	 */
 	fn RunWriteAddress(address: byte) bool
 	{
-		var accepted: bool = this.master.BeginWriteAddress(address)
+		var accepted: bool = master.BeginWriteAddress(address)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -382,12 +379,12 @@ component I2CRegisterIntegrationTest
 	 */
 	fn RunReadAddress(address: byte) bool
 	{
-		var accepted: bool = this.master.BeginReadAddress(address)
+		var accepted: bool = master.BeginReadAddress(address)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -397,12 +394,12 @@ component I2CRegisterIntegrationTest
 	 */
 	fn RunWriteByte(value: byte) bool
 	{
-		var accepted: bool = this.master.BeginWriteByte(value)
+		var accepted: bool = master.BeginWriteByte(value)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var acked: bool = this.master.WasAckReceived()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var acked: bool = master.WasAckReceived()
+		master.ClearResult()
 		return acked
 	}
 
@@ -412,12 +409,12 @@ component I2CRegisterIntegrationTest
 	 */
 	fn RunReadByte(sendAck: bool) byte
 	{
-		var accepted: bool = this.master.BeginReadByte(sendAck)
+		var accepted: bool = master.BeginReadByte(sendAck)
 		assert accepted == true
-		this.WaitForCommand()
-		assert this.master.HasResult() == true
-		var value: byte = this.master.GetReadByte()
-		this.master.ClearResult()
+		WaitForCommand()
+		assert master.HasResult() == true
+		var value: byte = master.GetReadByte()
+		master.ClearResult()
 		return value
 	}
 
@@ -427,28 +424,28 @@ component I2CRegisterIntegrationTest
 	@Test
 	fn TestMasterWritesThenReadsRegister()
 	{
-		this.RunStart()
-		assert this.RunWriteAddress(0x42) == true
-		assert this.RunWriteByte(0x10) == true
-		assert this.RunWriteByte(0x5A) == true
-		assert this.RunWriteByte(0xC3) == true
-		this.RunStop()
+		RunStart()
+		assert RunWriteAddress(0x42) == true
+		assert RunWriteByte(0x10) == true
+		assert RunWriteByte(0x5A) == true
+		assert RunWriteByte(0xC3) == true
+		RunStop()
 
-		assert this.registers.GetRegister(0x10) == 0x5A
-		assert this.registers.GetRegister(0x11) == 0xC3
+		assert registers.GetRegister(0x10) == 0x5A
+		assert registers.GetRegister(0x11) == 0xC3
 
-		this.RunStart()
-		assert this.RunWriteAddress(0x42) == true
-		assert this.RunWriteByte(0x10) == true
-		assert this.registers.GetPointer() == 0x10
-		this.RunStart()
-		assert this.RunReadAddress(0x42) == true
-		var first: byte = this.RunReadByte(true)
-		var second: byte = this.RunReadByte(false)
-		this.RunStop()
+		RunStart()
+		assert RunWriteAddress(0x42) == true
+		assert RunWriteByte(0x10) == true
+		assert registers.GetPointer() == 0x10
+		RunStart()
+		assert RunReadAddress(0x42) == true
+		var first: byte = RunReadByte(true)
+		var second: byte = RunReadByte(false)
+		RunStop()
 
 		assert first == 0x5A
 		assert second == 0xC3
-		assert this.registers.GetPointer() == 0x11
+		assert registers.GetPointer() == 0x11
 	}
 }

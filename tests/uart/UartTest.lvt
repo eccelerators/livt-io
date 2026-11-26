@@ -49,17 +49,17 @@ component UartTest
 	 */
 	new()
 	{
-		this.rx = 0b1
-		this.uart = new Uart(
-			this.rx,
-			this.tx,
-			this.tx_dv,
-			this.tx_byte,
-			this.tx_active,
-			this.tx_done,
-			this.rx_dv,
-			this.rx_byte,
-			this.rx_frame_error
+		rx = 0b1
+		uart = new Uart(
+			rx,
+			tx,
+			tx_dv,
+			tx_byte,
+			tx_active,
+			tx_done,
+			rx_dv,
+			rx_byte,
+			rx_frame_error
 		)
 	}
 
@@ -70,13 +70,13 @@ component UartTest
 	fn TestTransmitData()
 	{
 		// Test transmitting a byte
-		this.tx_byte = 0xAA
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0xAA
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Should be transmitting
 		Simulation.Wait(10)
-		assert this.tx_active == 0b1
+		assert tx_active == 0b1
 
 		// Wait for transmission to complete
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 9)
@@ -86,7 +86,7 @@ component UartTest
 
 		state {
 			for (var i = 0; i < DEFAULT_TICKS_PER_BIT; i = i++) {
-				if (this.tx_done == 0b1) {
+				if (tx_done == 0b1) {
 					done_seen = 0b1
 				}
 			}
@@ -95,8 +95,8 @@ component UartTest
 		assert done_seen == 0b1
 
 		// Should be back to idle
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -106,49 +106,49 @@ component UartTest
 	fn TestReceiveData()
 	{
 		// Test receiving a byte (0x55)
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(100)
 
-		this.rx = 0b0 // Start bit
+		rx = 0b0 // Start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
 		// Send 0x55 = 01010101, LSB first: 1,0,1,0,1,0,1,0
-		this.rx = 0b1 // Bit 0
+		rx = 0b1 // Bit 0
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 1
+		rx = 0b0 // Bit 1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 2
+		rx = 0b1 // Bit 2
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 3
+		rx = 0b0 // Bit 3
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 4
+		rx = 0b1 // Bit 4
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 5
+		rx = 0b0 // Bit 5
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 6
+		rx = 0b1 // Bit 6
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 7
+		rx = 0b0 // Bit 7
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
-		this.rx = 0b1 // Stop bit
+		rx = 0b1 // Stop bit
 
 		// Check for rx_dv pulse and received data
 		var dv_seen = 0b0
 
 		state {
 			for (var i = 0; i < DEFAULT_TICKS_PER_BIT; i = i + 1) {
-				if (this.rx_dv == 0b1) {
+				if (rx_dv == 0b1) {
 					dv_seen = 0b1
 				}
 			}
 		}
 
 		assert dv_seen == 0b1
-		assert this.rx_byte == 0x55
+		assert rx_byte == 0x55
 
 		// Should remain idle
-		assert this.rx == 0b1
-		assert this.rx_dv == 0b0
+		assert rx == 0b1
+		assert rx_dv == 0b0
 	}
 
 	/**
@@ -157,42 +157,42 @@ component UartTest
 	@Test
 	fn TestInvalidStopBitRaisesFrameError()
 	{
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(100)
 
-		this.rx = 0b0 // Start bit
+		rx = 0b0 // Start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
 		// Send 0x5A = 01011010, LSB first: 0,1,0,1,1,0,1,0
-		this.rx = 0b0 // Bit 0
+		rx = 0b0 // Bit 0
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 1
+		rx = 0b1 // Bit 1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 2
+		rx = 0b0 // Bit 2
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 3
+		rx = 0b1 // Bit 3
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 4
+		rx = 0b1 // Bit 4
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 5
+		rx = 0b0 // Bit 5
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 6
+		rx = 0b1 // Bit 6
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 7
+		rx = 0b0 // Bit 7
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
-		this.rx = 0b0 // Invalid stop bit
+		rx = 0b0 // Invalid stop bit
 
 		var frame_error_seen = 0b0
 		var dv_seen = 0b0
 
 		state {
 			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 2; i = i + 1) {
-				if (this.rx_frame_error == 0b1) {
+				if (rx_frame_error == 0b1) {
 					frame_error_seen = 0b1
 				}
 
-				if (this.rx_dv == 0b1) {
+				if (rx_dv == 0b1) {
 					dv_seen = 0b1
 				}
 			}
@@ -201,9 +201,9 @@ component UartTest
 		assert frame_error_seen == 0b1
 		assert dv_seen == 0b0
 
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(10)
-		assert this.rx_frame_error == 0b0
+		assert rx_frame_error == 0b0
 	}
 
 	/**
@@ -216,9 +216,9 @@ component UartTest
 		// We'll manually set rx to follow tx
 
 		// Transmit 0x42
-		this.tx_byte = 0x42
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x42
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		// Wait a bit for start bit
 		Simulation.Wait(10)
@@ -226,28 +226,28 @@ component UartTest
 		// Now set rx to follow tx for the rest of transmission
 		// This simulates a loopback connection
 		// Start bit
-		this.rx = this.tx
+		rx = tx
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
 		// Data bits
 		for (var i = 0; i < 8; i = i + 1) {
-			this.rx = this.tx
+			rx = tx
 			Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 		}
 
 		// Stop bit
-		this.rx = this.tx
+		rx = tx
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
 
 		// Check that receiver got the data
-		assert this.rx_byte == 0x42
+		assert rx_byte == 0x42
 
 		// Check tx completed
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 
 		// Return to idle
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(10)
 	}
 
@@ -258,26 +258,26 @@ component UartTest
 	fn TestTransmitMultipleBytes()
 	{
 		// First byte
-		this.tx_byte = 0x12
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x12
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 11)
 
 		// Should be idle
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 
 		// Second byte
-		this.tx_byte = 0x34
-		this.tx_dv = 0b1
-		this.tx_dv = 0b0
+		tx_byte = 0x34
+		tx_dv = 0b1
+		tx_dv = 0b0
 
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 11)
 
 		// Should be idle again
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
 	}
 
 	/**
@@ -287,64 +287,64 @@ component UartTest
 	fn TestReceiveMultipleBytes()
 	{
 		// First byte: 0xAB
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(100)
 
-		this.rx = 0b0 // Start bit
+		rx = 0b0 // Start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
 		// 0xAB = 10101011, LSB first: 1,1,0,1,0,1,0,1
-		this.rx = 0b1 // Bit 0
+		rx = 0b1 // Bit 0
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 1
+		rx = 0b1 // Bit 1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 2
+		rx = 0b0 // Bit 2
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 3
+		rx = 0b1 // Bit 3
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 4
+		rx = 0b0 // Bit 4
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 5
+		rx = 0b1 // Bit 5
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 6
+		rx = 0b0 // Bit 6
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 7
+		rx = 0b1 // Bit 7
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
-		this.rx = 0b1 // Stop bit
+		rx = 0b1 // Stop bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
 
-		assert this.rx_byte == 0xAB
+		assert rx_byte == 0xAB
 
 		// Second byte: 0xCD
-		this.rx = 0b0 // Start bit
+		rx = 0b0 // Start bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
 		// 0xCD = 11001101, LSB first: 1,0,1,1,0,0,1,1
-		this.rx = 0b1 // Bit 0
+		rx = 0b1 // Bit 0
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 1
+		rx = 0b0 // Bit 1
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 2
+		rx = 0b1 // Bit 2
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 3
+		rx = 0b1 // Bit 3
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 4
+		rx = 0b0 // Bit 4
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b0 // Bit 5
+		rx = 0b0 // Bit 5
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 6
+		rx = 0b1 // Bit 6
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
-		this.rx = 0b1 // Bit 7
+		rx = 0b1 // Bit 7
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 
-		this.rx = 0b1 // Stop bit
+		rx = 0b1 // Stop bit
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
 
-		assert this.rx_byte == 0xCD
+		assert rx_byte == 0xCD
 
 		// Return to idle
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(10)
 	}
 
@@ -355,11 +355,11 @@ component UartTest
 	fn TestIdleState()
 	{
 		// Verify both TX and RX are idle initially
-		this.rx = 0b1
+		rx = 0b1
 		Simulation.Wait(100)
 
-		assert this.tx == 0b1
-		assert this.tx_active == 0b0
-		assert this.rx_dv == 0b0
+		assert tx == 0b1
+		assert tx_active == 0b0
+		assert rx_dv == 0b0
 	}
 }
