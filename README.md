@@ -25,7 +25,7 @@ For custom Livt or opaque HDL implementations, see
 Start with [Synchronization examples](docs/cdc-examples.md) to choose an adapter
 and find its wiring example and transfer requirements.
 
-Version 1.9.0 provides the following hardware components and contracts:
+Version 1.9.1 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -69,11 +69,17 @@ Version 1.9.0 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.9.0"
+"Livt.IO" = "1.9.1"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
 should depend on `Livt.IO`; `Livt.IO` supersedes the standalone `Ram` and `Uart` packages for new code.
+
+## New in 1.9.1
+
+SPI transmission uses `Bits.GetByteBit` from `Livt.Base 1.3.0` for combinational
+bit selection. The public SPI API, transfer state sequence and Mode 0 timing
+are unchanged. `Livt.Collections` remains at version `1.4.5`.
 
 ## New in 1.9.0
 
@@ -411,6 +417,10 @@ and payload can remain in one transaction:
 
 Accepted commands complete asynchronously. A `Begin*` call returns `false`
 when its preconditions are not satisfied and leaves the controller unchanged.
+
+Transmit bits are selected with `Bits.GetByteBit` from `Livt.Base`. This static
+combinational helper adds no scheduled call or clock cycles to the transfer
+state machine. Livt.IO declares its dependency on `Livt.Base 1.3.0` explicitly.
 
 The default SCLK half-period is 50 ns. Pass a positive compile-time duration
 when more timing margin is needed, for example `new SPIMaster(bus, 100ns)` for

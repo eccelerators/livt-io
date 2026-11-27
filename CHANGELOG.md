@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.9.1
+
+### Changed
+
+- SPI transmission uses the combinational `Livt.Base` byte-selection helper,
+  preserving Mode 0 timing without signed remainder arithmetic.
+
+### Dependencies
+
+- Require `Livt.Base 1.3.0` for combinational byte-bit selection.
+- Retain `Livt.Collections 1.4.5`.
+
+### Compatibility
+
+- Public SPI interfaces and configured transfer timing are unchanged.
+
 ## 1.9.0
 
 ### Added

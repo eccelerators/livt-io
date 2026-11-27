@@ -1,5 +1,7 @@
 namespace Livt.IO
 
+using Livt.Bits
+
 /**
  * Byte-level, single-device SPI Mode 0 controller.
  *
@@ -242,13 +244,7 @@ component SPIMaster
 		state TransferLowDrive {
 			bus.chip_select_n = 0b0
 			bus.sclk = 0b0
-			var shiftedTransmit = (transmitByte as int) >> (7 - bitIndex)
-
-			if (shiftedTransmit % 2 == 0) {
-				bus.mosi = 0b0
-			} else {
-				bus.mosi = 0b1
-			}
+			bus.mosi = Bits.GetByteBit(transmitByte, 7 - bitIndex)
 
 			goto TransferLowWait
 		}

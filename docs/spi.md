@@ -6,6 +6,21 @@ types:
 - `SPIBus`: SCLK, MOSI, MISO, and active-low chip-select wiring;
 - `SPIMaster`: an asynchronous Mode 0 controller for one attached device.
 
+## Combinational transmit-bit selection
+
+Livt.IO 1.9.1 uses `Bits.GetByteBit` from Livt.Base 1.3.0 to select the
+MSB-first transmit bit:
+
+```livt
+bus.mosi = Bits.GetByteBit(transmitByte, 7 - bitIndex)
+```
+
+The helper returns `logic` and executes combinationally inside the existing
+transfer state. It adds no scheduled call, handshake or clock cycles. The SPI
+controller retains ownership of its register boundaries and Mode 0 timing.
+The bit index is in 0..7 throughout byte transmission. Existing public SPI APIs
+and half-period configuration remain unchanged.
+
 ## Timing and context
 
 The controller requests a 50 ns half-period and converts it with
