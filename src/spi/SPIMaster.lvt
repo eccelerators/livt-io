@@ -1,6 +1,6 @@
 namespace Livt.IO
 
-using Livt.Bits
+using Livt.Bits.Bits
 
 /**
  * Byte-level, single-device SPI Mode 0 controller.

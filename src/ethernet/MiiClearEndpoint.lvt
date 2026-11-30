@@ -6,7 +6,9 @@ namespace Livt.IO
 component MiiClearEndpoint
 {
 	// Borrowed remote clear level and local synchronization state.
-	remoteAcknowledged: bool
+	origin: IContext
+	@RefContext(origin)
+	public remoteAcknowledged: in bool
 	acknowledgeMeta: bool
 	acknowledgeSync: bool
 	phase: logic[2]
@@ -18,9 +20,11 @@ component MiiClearEndpoint
 	/**
 	 * Binds the local clock/reset context and borrows the remote clear acknowledgement.
 	 */
-	new(domain: IContext, remoteAcknowledged: in bool)
+	new(domain: IContext, otherDomain: IContext,
+		@RefContext(otherDomain) remoteAcknowledged: in bool)
 	{
 		context = domain
+		origin = otherDomain
 		this.remoteAcknowledged = remoteAcknowledged
 	}
 
@@ -47,7 +51,7 @@ component MiiClearEndpoint
 			}
 
 			var previous = acknowledgeMeta
-			acknowledgeMeta = remoteAcknowledged
+			acknowledgeMeta = cross this.remoteAcknowledged
 			acknowledgeSync = previous
 		}
 	}

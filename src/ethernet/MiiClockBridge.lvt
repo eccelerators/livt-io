@@ -23,7 +23,11 @@ component MiiClockBridge<CAPACITY: int>
 
 	// Consumer-domain consumer handshake; data stays stable under backpressure.
 	readReady: bool
+
+	@RefContext(readContext)
 	public readValid: out bool
+
+	@RefContext(readContext)
 	public readData: out logic[11]
 
 	// Payload storage requests block RAM; mapping must be checked in the target synthesis report.
@@ -48,7 +52,7 @@ component MiiClockBridge<CAPACITY: int>
 		readDomain: IContext,
 		writeValid: in bool,
 		writeData: in logic[11],
-		readReady: in bool
+		@RefContext(readDomain) readReady: in bool
 	)
 	{
 		this.writeValid = writeValid
@@ -56,8 +60,8 @@ component MiiClockBridge<CAPACITY: int>
 		this.readReady = readReady
 		context = writeDomain
 		readContext = readDomain
-		writeStartup = new MiiClearEndpoint(context, tokens.readCleared)
-		readStartup = new MiiClearEndpoint(readContext, tokens.writeCleared)
+		writeStartup = new MiiClearEndpoint(context, readContext, tokens.readCleared)
+		readStartup = new MiiClearEndpoint(readContext, context, tokens.writeCleared)
 		output = new MiiReadBuffer(
 			readContext,
 			readActive,

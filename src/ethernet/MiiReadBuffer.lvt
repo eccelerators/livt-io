@@ -68,22 +68,27 @@ component MiiReadBuffer
 			if (!active) {
 				count = 0
 			} else {
+				// Compute next occupancy locally; field reads retain pre-edge values.
+				var next = (count as uint) as int
+
 				if (valid && ready) {
 					first = second
-					count--
+					next--
 				}
 
 				if (responseValid) {
-					assert count < 2
+					assert next < 2
 
-					if (count == 0) {
+					if (next == 0) {
 						first = response
 					} else {
 						second = response
 					}
 
-					count++
+					next++
 				}
+
+				count = next as logic[2]
 			}
 		}
 	}
