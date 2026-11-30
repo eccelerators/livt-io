@@ -1,0 +1,17 @@
+namespace Livt.IO.Tests
+
+/** Counts rising-edge events every clock, independently of test scheduling or pulse width. */
+component PulseCounter
+{
+	pulse: logic
+	previous: logic
+	public count: int
+	new(pulse: in logic) { this.pulse = pulse }
+	process Observe()
+	{
+		state {
+			if (pulse == 0b1 && previous == 0b0) { count++ }
+			previous = pulse
+		}
+	}
+}

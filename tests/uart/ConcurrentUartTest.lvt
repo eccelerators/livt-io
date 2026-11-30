@@ -32,18 +32,16 @@ component ConcurrentUartTest
 	 */
 	process First()
 	{
-		state Start {
-			for (var index = 0; index < 8; index++) {
-				var accepted = false
+		for (var index = 0; index < 8; index++) {
+			var accepted = false
 
-				while (!accepted) {
-					accepted = uart.TryTransmit((index + 1) as byte)
-				}
+			while (!accepted) {
+				accepted = uart.TryTransmit((index + 1) as byte)
 			}
-
-			firstDone = true
-			goto Done
 		}
+
+		firstDone = true
+		goto Done
 
 		state Done {
 			goto Done
@@ -55,18 +53,16 @@ component ConcurrentUartTest
 	 */
 	process Second()
 	{
-		state Start {
-			for (var index = 0; index < 8; index++) {
-				var accepted = false
+		for (var index = 0; index < 8; index++) {
+			var accepted = false
 
-				while (!accepted) {
-					accepted = uart.TryTransmit((index + 129) as byte)
-				}
+			while (!accepted) {
+				accepted = uart.TryTransmit((index + 129) as byte)
 			}
-
-			secondDone = true
-			goto Done
 		}
+
+		secondDone = true
+		goto Done
 
 		state Done {
 			goto Done
@@ -78,32 +74,30 @@ component ConcurrentUartTest
 	 */
 	process Consumer()
 	{
-		state Start {
-			var first = 0
-			var second = 0
+		var first = 0
+		var second = 0
 
-			while (first + second < 16) {
-				var value: byte = 0xFF
-				var accepted = uart.TryReceive(value)
+		while (first + second < 16) {
+			var value: byte = 0xFF
+			var accepted = uart.TryReceive(value)
 
-				if (accepted) {
-					if (value < 0x80) {
-						first++
-						assert value == first as byte
-					} else {
-						second++
-						assert value == (second + 128) as byte
-					}
+			if (accepted) {
+				if (value < 0x80) {
+					first++
+					assert value == first as byte
 				} else {
-					assert value == 0x00
+					second++
+					assert value == (second + 128) as byte
 				}
+			} else {
+				assert value == 0x00
 			}
-
-			assert first == 8
-			assert second == 8
-			consumerDone = true
-			goto Done
 		}
+
+		assert first == 8
+		assert second == 8
+		consumerDone = true
+		goto Done
 
 		state Done {
 			goto Done

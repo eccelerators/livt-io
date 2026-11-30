@@ -27,6 +27,8 @@ component UartReceiverTest
 
 	// Shared fixture instances, signals, and observation state.
 	rx_frame_error: logic
+	validEvents: PulseCounter
+	errorEvents: PulseCounter
 
 	/**
 	 * Creates the shared fixture instances (UartReceiver). Tests initialize the state required
@@ -35,6 +37,8 @@ component UartReceiverTest
 	new()
 	{
 		rx = 0b1
+		validEvents = new PulseCounter(rx_dv)
+		errorEvents = new PulseCounter(rx_frame_error)
 		receiver = new UartReceiver(
 			rx,
 			rx_dv,
@@ -233,17 +237,9 @@ component UartReceiverTest
 
 		// After stop bit, rx_dv should pulse high
 		// Use polling to catch the pulse
-		var dv_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT; i = i++) {
-				if (rx_dv == 0b1) {
-					dv_seen = 0b1
-				}
-			}
-		}
-
-		assert dv_seen == 0b1
+		var validBefore = validEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
+		assert validEvents.count == validBefore + 1
 
 		// Wait for idle
 		Simulation.Wait(10)
@@ -285,23 +281,11 @@ component UartReceiverTest
 
 		rx = 0b0 // Invalid stop bit
 
-		var frame_error_seen = 0b0
-		var dv_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 2; i = i + 1) {
-				if (rx_frame_error == 0b1) {
-					frame_error_seen = 0b1
-				}
-
-				if (rx_dv == 0b1) {
-					dv_seen = 0b1
-				}
-			}
-		}
-
-		assert frame_error_seen == 0b1
-		assert dv_seen == 0b0
+		var errorsBefore = errorEvents.count
+		var validBefore = validEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
+		assert errorEvents.count == errorsBefore + 1
+		assert validEvents.count == validBefore
 
 		rx = 0b1
 		Simulation.Wait(10)
@@ -328,17 +312,9 @@ component UartReceiverTest
 
 		rx = 0b0 // Invalid stop bit
 
-		var frame_error_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 2; i = i + 1) {
-				if (rx_frame_error == 0b1) {
-					frame_error_seen = 0b1
-				}
-			}
-		}
-
-		assert frame_error_seen == 0b1
+		var errorsBefore = errorEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
+		assert errorEvents.count == errorsBefore + 1
 
 		// Return to idle before sending the next valid frame.
 		rx = 0b1
@@ -365,17 +341,9 @@ component UartReceiverTest
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
 		rx = 0b1 // Stop bit
 
-		var dv_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 2; i = i + 1) {
-				if (rx_dv == 0b1) {
-					dv_seen = 0b1
-				}
-			}
-		}
-
-		assert dv_seen == 0b1
+		var validBefore = validEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
+		assert validEvents.count == validBefore + 1
 		assert receiver.GetData() == 0x3C
 
 		rx = 0b1
@@ -541,17 +509,9 @@ component UartReceiverTest
 		rx = 0b1
 
 		// Should have valid data
-		var dv_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT; i = i++) {
-				if (rx_dv == 0b1) {
-					dv_seen = 0b1
-				}
-			}
-		}
-
-		assert dv_seen == 0b1
+		var validBefore = validEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
+		assert validEvents.count == validBefore + 1
 
 		// Return to idle
 		rx = 0b1

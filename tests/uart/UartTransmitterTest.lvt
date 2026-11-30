@@ -30,6 +30,7 @@ component UartTransmitterTest
 
 	// Shared fixture instances, signals, and observation state.
 	tx_done: logic
+	doneEvents: PulseCounter
 
 	/**
 	 * Creates the shared fixture instances (UartTransmitter). Tests initialize the state
@@ -37,6 +38,7 @@ component UartTransmitterTest
 	 */
 	new()
 	{
+		doneEvents = new PulseCounter(tx_done)
 		transmitter = new UartTransmitter(
 			tx,
 			tx_dv,
@@ -192,20 +194,13 @@ component UartTransmitterTest
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 5)
 		assert tx_done == 0b0
 
-		// Poll for tx_done signal in a window around expected completion
+		// Count tx_done events in a window around expected completion.
 		// Transmission takes: 1 start + 8 data + 1 stop = 10 bit periods
-		var done_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 6; i = i++) {
-				if (tx_done == 0b1) {
-					done_seen = 0b1
-				}
-			}
-		}
+		var doneBefore = doneEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 6)
 
 		// Verify we saw the tx_done pulse
-		assert done_seen == 0b1
+		assert doneEvents.count == doneBefore + 1
 
 		// Verify tx_done returns to 0
 		assert tx_done == 0b0

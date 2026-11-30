@@ -42,6 +42,9 @@ component UartTest
 
 	// Shared fixture instances, signals, and observation state.
 	rx_frame_error: logic
+	validEvents: PulseCounter
+	errorEvents: PulseCounter
+	doneEvents: PulseCounter
 
 	/**
 	 * Creates the shared fixture instances (Uart). Tests initialize the state required by
@@ -50,6 +53,9 @@ component UartTest
 	new()
 	{
 		rx = 0b1
+		validEvents = new PulseCounter(rx_dv)
+		errorEvents = new PulseCounter(rx_frame_error)
+		doneEvents = new PulseCounter(tx_done)
 		uart = new Uart(
 			rx,
 			tx,
@@ -82,17 +88,9 @@ component UartTest
 		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 9)
 
 		// Check for tx_done pulse
-		var done_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT; i = i++) {
-				if (tx_done == 0b1) {
-					done_seen = 0b1
-				}
-			}
-		}
-
-		assert done_seen == 0b1
+		var doneBefore = doneEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
+		assert doneEvents.count == doneBefore + 1
 
 		// Should be back to idle
 		assert tx == 0b1
@@ -133,17 +131,9 @@ component UartTest
 		rx = 0b1 // Stop bit
 
 		// Check for rx_dv pulse and received data
-		var dv_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT; i = i + 1) {
-				if (rx_dv == 0b1) {
-					dv_seen = 0b1
-				}
-			}
-		}
-
-		assert dv_seen == 0b1
+		var validBefore = validEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT)
+		assert validEvents.count == validBefore + 1
 		assert rx_byte == 0x55
 
 		// Should remain idle
@@ -183,23 +173,11 @@ component UartTest
 
 		rx = 0b0 // Invalid stop bit
 
-		var frame_error_seen = 0b0
-		var dv_seen = 0b0
-
-		state {
-			for (var i = 0; i < DEFAULT_TICKS_PER_BIT * 2; i = i + 1) {
-				if (rx_frame_error == 0b1) {
-					frame_error_seen = 0b1
-				}
-
-				if (rx_dv == 0b1) {
-					dv_seen = 0b1
-				}
-			}
-		}
-
-		assert frame_error_seen == 0b1
-		assert dv_seen == 0b0
+		var errorsBefore = errorEvents.count
+		var validBefore = validEvents.count
+		Simulation.Wait(DEFAULT_TICKS_PER_BIT * 2)
+		assert errorEvents.count == errorsBefore + 1
+		assert validEvents.count == validBefore
 
 		rx = 0b1
 		Simulation.Wait(10)

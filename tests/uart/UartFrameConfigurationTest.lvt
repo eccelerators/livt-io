@@ -22,6 +22,8 @@ component UartFrameConfigurationTest
 	rxValid: logic
 	rxData: logic[8]
 	rxError: logic
+	validEvents: PulseCounter
+	errorEvents: PulseCounter
 
 	/**
 	 * Builds representative formats at a short simulation baud rate.
@@ -29,6 +31,8 @@ component UartFrameConfigurationTest
 	new()
 	{
 		rx = 0b1
+		validEvents = new PulseCounter(rxValid)
+		errorEvents = new PulseCounter(rxError)
 		fiveNoneTwo = new LoopbackUart<64, 64, UartDataBits.Five, UartParity.None, UartStopBits.Two, 1MHz>()
 		sevenEvenOne = new LoopbackUart<64, 64, UartDataBits.Seven, UartParity.Even, UartStopBits.One, 1MHz>()
 		eightOddTwo = new LoopbackUart<64, 64, UartDataBits.Eight, UartParity.Odd, UartStopBits.Two, 1MHz>()
@@ -110,25 +114,14 @@ component UartFrameConfigurationTest
 		rx = 0b1
 		Simulation.Wait(RECEIVER_TICKS_PER_BIT)
 
-		var errorSeen = 0b0
-		var validSeen = 0b0
+		var errorsBefore = errorEvents.count
+		var validBefore = validEvents.count
 
 		// The wrong parity bit is high; leaving the line high also supplies the stop bit.
 		rx = 0b1 // Four data ones require an even-parity zero.
 
-		state {
-			for (var index = 0; index < RECEIVER_TICKS_PER_BIT * 2; index++) {
-				if (rxError == 0b1) {
-					errorSeen = 0b1
-				}
-
-				if (rxValid == 0b1) {
-					validSeen = 0b1
-				}
-			}
-		}
-
-		assert errorSeen == 0b1
-		assert validSeen == 0b0
+		Simulation.Wait(RECEIVER_TICKS_PER_BIT * 2)
+		assert errorEvents.count == errorsBefore + 1
+		assert validEvents.count == validBefore
 	}
 }
