@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.2 - 2026-12-09
+
+### Changed
+
+- Update Livt.Collections to 1.4.6; retain Livt.Base 1.3.0.
+- Public component APIs and timing contracts are unchanged.
+
 ## 1.9.1
 
 ### Changed

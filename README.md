@@ -25,7 +25,7 @@ For custom Livt or opaque HDL implementations, see
 Start with [Synchronization examples](docs/cdc-examples.md) to choose an adapter
 and find its wiring example and transfer requirements.
 
-Version 1.9.1 provides the following hardware components and contracts:
+Version 1.9.2 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -69,11 +69,16 @@ Version 1.9.1 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.9.1"
+"Livt.IO" = "1.9.2"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
 should depend on `Livt.IO`; `Livt.IO` supersedes the standalone `Ram` and `Uart` packages for new code.
+
+## New in 1.9.2
+
+This release updates Livt.Collections to 1.4.6 and retains Livt.Base 1.3.0.
+Public component APIs and timing contracts are unchanged.
 
 ## New in 1.9.1
 
@@ -291,7 +296,7 @@ compiler one common implementation contract. The wrappers delegate scheduled
 methods with `IBufferedUart by buffered`. Applications can hold an `IBufferedUart`
 reference when substitution is useful, or use a concrete component type directly.
 `Uart` remains available for custom unbuffered compositions. The shared FIFO
-dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.5`.
+dependency is declared in `livt.toml` as `Livt.Collections` version `1.4.6`.
 
 - `TryTransmit(data) bool` reports FIFO acceptance, not wire completion.
 - `TryReceive(data: out byte) bool` atomically removes a byte. Failure assigns

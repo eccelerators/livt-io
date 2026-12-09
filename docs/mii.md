@@ -11,7 +11,7 @@ clock, hardware reset, and startup permission.
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.8.3"
+"Livt.IO" = "1.9.2"
 ```
 
 Construction fragment inside a component whose context runs at 50 MHz:
