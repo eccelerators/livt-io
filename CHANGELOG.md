@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.3 - 2026-12-11
+
+### Fixed
+
+- Include the final Ethernet payload byte when calculating the transmitted frame checksum.
+- Complete Ethernet receive reads only after the RAM response is available.
+- Use explicit next values for Ethernet frame progress, preserving stored-field state-entry semantics.
+
 ## 1.9.2 - 2026-12-09
 
 ### Changed

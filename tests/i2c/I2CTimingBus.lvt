@@ -45,11 +45,12 @@ component I2CTimingBus : I2CBus
 				}
 
 				edges++
-				phaseTicks = 0
+				phaseTicks = 1
+			} else {
+				phaseTicks++
 			}
 
 			previousLow = low
-			phaseTicks++
 		}
 	}
 

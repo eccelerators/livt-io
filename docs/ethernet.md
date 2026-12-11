@@ -4,6 +4,12 @@ Livt.IO provides buffered Ethernet receive/transmit engines, a media interface,
 RMII and MII adapters, MDIO transport and PHY management components. This document
 describes their configuration, ownership rules and integration requirements.
 
+The frame engines read stored fields at entry to each clocked `state`, including
+inside conditional branches. Calculations needed again on the same edge use
+local next-value variables: the transmit checksum includes the newly accepted
+byte, and receive completion waits for the scheduled RAM response. Public MAC
+interfaces are unchanged.
+
 ## Scope and layering
 
 `RmiiAdapter<ENABLE_10>` uses one 50 MHz clock/reset context. Its default mode

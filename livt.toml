@@ -1,6 +1,6 @@
 [project]
 name = "Livt.IO"
-version = "1.9.2"
+version = "1.9.3"
 description = "Memory, UART, I2C, SPI, Ethernet, and clock-domain crossing components for Livt hardware designs."
 authors = ["Denis Vasilík"]
 repository = "https://github.com/eccelerators/livt-io"

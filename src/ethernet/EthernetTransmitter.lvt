@@ -245,11 +245,15 @@ component EthernetTransmitter<CAPACITY: int = 1514> : IEthernetTransmitter
 						index++
 					}
 				} elif (phase == EthernetTxState.Payload) {
-					crc = EthernetCrc.Update(crc, media.txData)
-					index++
+					// Stored fields retain their entry values throughout this state.
+					var nextCrc = EthernetCrc.Update(crc, media.txData)
+					var nextIndex = index
+					nextIndex++
+					crc = nextCrc
+					index = nextIndex
 
-					if (index >= length && index >= 60) {
-						fcs = ~crc
+					if (nextIndex >= length && nextIndex >= 60) {
+						fcs = ~nextCrc
 						index = 0
 						phase = EthernetTxState.Fcs
 					}

@@ -25,7 +25,7 @@ For custom Livt or opaque HDL implementations, see
 Start with [Synchronization examples](docs/cdc-examples.md) to choose an adapter
 and find its wiring example and transfer requirements.
 
-Version 1.9.2 provides the following hardware components and contracts:
+Version 1.9.3 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -69,11 +69,18 @@ Version 1.9.2 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.9.2"
+"Livt.IO" = "1.9.3"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
 should depend on `Livt.IO`; `Livt.IO` supersedes the standalone `Ram` and `Uart` packages for new code.
+
+## New in 1.9.3
+
+Ethernet transmission includes the final payload byte in the frame checksum,
+and receive reads complete only after the RAM response is available. Frame
+progress uses explicit next values within each clocked state. Public APIs remain
+unchanged; dependencies remain Livt.Base 1.3.0 and Livt.Collections 1.4.6.
 
 ## New in 1.9.2
 
@@ -106,7 +113,7 @@ coverage alongside the existing 10/100 Mb/s loopback and abort tests. See
 
 ## Buffered UART admission
 
-Buffered UARTs use `Livt.Collections 1.4.5` for aligned FIFO requests and
+Buffered UARTs use `Livt.Collections 1.4.6` for aligned FIFO requests and
 acceptance. An empty transmit queue accepts a byte even when launch permission
 is blocked; a full queue rejects new bytes until space is available. Acceptance
 means the byte has entered the queue, not that its serial frame has completed.
