@@ -111,6 +111,7 @@ component MiiAdapter : IEthernetMedia
 		)
 		transmit = new MiiTransmitter(
 			transmitDomain,
+			context,
 			commit,
 			discard,
 			txQueue.readValid,

@@ -56,12 +56,15 @@ component MiiTransmitter
 	public fault: out bool
 
 	/**
-	 * Borrows committed frame metadata and FIFO output in the transmit domain.
+	 * Borrows commit/drop from the source context and FIFO output from the transmit
+	 * context. The source must hold commit/drop stable until acknowledgement;
+	 * this component synchronizes commit before consuming the held drop value.
 	 */
 	new(
 		domain: IContext,
-		commit: in bool,
-		drop: in bool,
+		source: IContext,
+		@RefContext(source) commit: in bool,
+		@RefContext(source) drop: in bool,
 		valid: in bool,
 		data: in logic[11]
 	)
