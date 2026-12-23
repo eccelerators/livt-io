@@ -88,11 +88,13 @@ buffered transfers when events must wait for an unavailable consumer.
 ## Coherent handshakes
 
 `IHandshake<T>` is producer-oriented: `request: out logic`,
-`acknowledge: in logic`, `data: out T`. `@Handshake` defines a four-phase
-transfer with one outstanding payload:
+`acknowledge: in logic`, `data: out T`. It is an ordinary interface, without
+compiler-recognized annotations or member-name conventions. Its library contract
+is a four-phase transfer with one outstanding payload:
 
 1. The producer makes data stable and raises request.
-2. The consumer captures the payload once and raises acknowledge.
+2. The consumer captures the payload once; acknowledge rises only after
+   application acceptance.
 3. The producer observes acknowledge and lowers request.
 4. The consumer observes request low and lowers acknowledge.
 
@@ -133,11 +135,15 @@ When connecting the logic-valued `IHandshake<T>` interface, explicitly map logic
 high to `true` and drive acknowledgement as a logic level. No producer clock or
 acknowledgement is invented for an arbitrary asynchronous bus.
 
+`sync` on a scalar control conditions only that signal. It does not acknowledge
+the interface or accept a payload. Construct the adapter explicitly; its
+implementation composes scalar synchronization and held-data protocol logic.
+
 ## Streams
 
 `IStream<T>` is producer-oriented: `valid: out logic`, `ready: in logic`,
-`data: out T`. `@Stream` describes a local synchronous endpoint: a transfer
-occurs on a rising edge with valid and ready asserted. While valid is asserted
+`data: out T`. This ordinary interface describes a local synchronous endpoint:
+a transfer occurs on a rising edge with valid and ready asserted. While valid is asserted
 and ready is low, the producer keeps valid and data stable. Each accepted beat
 is consumed once and in order. Payload is unspecified while valid is low.
 
@@ -148,6 +154,9 @@ must buffer transfers and propagate backpressure. A direct ready/valid wire
 across unrelated clocks is not safe. `Livt.Collections.AsyncFifo` already
 provides two-clock storage, but its push/pop and registered-read-response API
 needs an adapter; it is not renamed or duplicated by this interface.
+
+There is no built-in stream annotation or automatic FIFO inference from `sync`.
+Capacity, storage and backpressure are visible choices in the component API.
 
 ### Stream adapter
 
@@ -177,11 +186,28 @@ bridge: StreamSynchronizer<logic[16], 64,
     Livt.Collections.AsyncFifoDistributedRam<logic[16], 64>>
 ```
 
-Reset discards queued data. Stop traffic and reset both domains together; a startup
-barrier waits for both pointer-clear acknowledgements before permitting transfers.
-A stopped clock delays startup or eventually causes backpressure. Independent
-reset during traffic is unsupported. `STORAGE` retains the existing FIFO storage
-contract and synthesis preferences, not a promise of a particular memory primitive.
+Reset discards queued data. Stop traffic and reset both domains together. Each
+startup endpoint holds clear until both endpoints have observed the cleared
+pointers; a persistent prepared flag makes this handshake independent of clock
+ratio. Transfers remain disabled until the clear acknowledgements have fallen.
+No fixed number of startup cycles is promised: both clocks must run. Keep
+synchronous resets asserted until both domains have sampled them, including when
+restarting a stopped clock. A stopped clock delays startup or eventually causes
+backpressure. Independent reset during traffic is unsupported. `STORAGE` retains
+the existing FIFO storage contract and synthesis preferences, not a promise of
+a particular memory primitive.
+
+The adapter's tests score accepted edges rather than scheduled status reads.
+They cover packed payload integrity and ordering, stable stalled outputs,
+pending read responses, minimum capacity, default array and distributed storage,
+unequal clock ratios and phases, stopped/resumed clocks and reset flush.
+Reset starts a new stream; exactly-once delivery across reset is not guaranteed.
+
+These are digital functional checks, not physical CDC sign-off. The underlying
+FIFO still requires preserved Gray-pointer sampling stages, suitable pointer
+bus-skew/max-delay constraints and reviewed payload-storage timing; see
+Livt.Collections' asynchronous-FIFO hardware notes. Vendor attributes on scalar
+`sync` receivers do not automatically constrain the custom FIFO pointer paths.
 
 ### Cycle-level wiring
 

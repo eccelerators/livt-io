@@ -18,12 +18,18 @@ destination-cycle pulses, using the same implementation as direct event `sync`.
 `Livt.IO.Cdc.HandshakeSynchronizer<T>` transfers one held payload with
 acknowledgement; `Livt.IO.Cdc.StreamSynchronizer<T, CAPACITY, STORAGE>` buffers
 ordered ready/valid traffic using `Livt.Collections.AsyncFifo`. Both take explicit
-write/read contexts and cycle-level signal ports. Whole-interface automatic
-`sync` remains unsupported: instantiate these adapters explicitly.
+write/read contexts and cycle-level signal ports. Instantiate these adapters
+explicitly: `sync` does not infer a handshake or stream from an interface.
+`IHandshake<T>` and `IStream<T>` are ordinary interfaces without protocol annotations.
 For custom Livt or opaque HDL implementations, see
 [Custom crossing components](docs/custom-cdc.md).
 Start with [Synchronization examples](docs/cdc-examples.md) to choose an adapter
 and find its wiring example and transfer requirements.
+
+Stream startup waits for both clock domains before accepting traffic. Reset
+both domains together to discard queued data and restart; independent endpoint
+reset is not supported. The [stream contract](docs/cdc-contracts.md#stream-adapter)
+describes backpressure, storage capacity and FPGA timing responsibilities.
 
 Version 1.9.3 provides the following hardware components and contracts:
 

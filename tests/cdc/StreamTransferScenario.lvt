@@ -1,0 +1,134 @@
+namespace Livt.IO.Tests
+
+using Livt.IO.Cdc
+using Livt.Collections
+
+/**
+ * Reusable digital stream scoreboard. Only accepted edges advance the sequence.
+ * The two epoch inputs are test stimuli in their respective domains; changing
+ * both during coordinated reset detects stale payloads after restart.
+ * Payload bits include a sequence and its complement, including packed sidebands.
+ */
+component StreamTransferScenario<
+	CAPACITY: int = 4,
+	STORAGE: IFifoStorage<logic[32], FifoStorageGeometry<CAPACITY>> & new() = AsyncFifoArray<logic[32], CAPACITY>
+>
+{
+	const TRANSFERS: uint = 128
+	bridge: StreamSynchronizer<logic[32], CAPACITY, STORAGE>
+	readOrigin: IContext
+	produce: bool
+	consume: bool
+	writeEpoch: uint
+	readEpoch: uint
+	writeValid: bool
+	writeData: logic[32]
+	readReady: bool
+	writeReady: bool
+	readValid: bool
+	readData: logic[32]
+	held: bool
+	sentCount: uint
+	receivedCount: uint
+	writeRandom: uint = 1
+	readRandom: uint = 7
+	readCycles: uint
+	writeStalled: bool
+	readStalled: bool
+	sawEmpty: bool
+
+	public sent: out uint
+	public blocked: out bool
+	@RefContext(readOrigin)
+	public received: out uint
+	@RefContext(readOrigin)
+	public stalled: out bool
+	@RefContext(readOrigin)
+	public drained: out bool
+
+	/** Binds test controls directly, without scheduled status accessors. */
+	new(writeDomain: IContext, readDomain: IContext,
+		@RefContext(writeDomain) produce: in bool,
+		@RefContext(readDomain) consume: in bool,
+		@RefContext(writeDomain) writeEpoch: in uint,
+		@RefContext(readDomain) readEpoch: in uint)
+	{
+		context = writeDomain
+		readOrigin = readDomain
+		this.produce = produce
+		this.consume = consume
+		this.writeEpoch = writeEpoch
+		this.readEpoch = readEpoch
+		bridge = new StreamSynchronizer<logic[32], CAPACITY, STORAGE>(
+			writeDomain, readDomain, writeValid, writeData, readReady)
+	}
+
+	/** Deterministic varied payload, with an epoch that changes after reset. */
+	public static fn Payload[](sequence: uint, epoch: uint) logic[32]
+	{
+		return ((sequence << 16) | ((sequence ^ 0xFFFF) & 0xFFFF)) as logic[32] ^ epoch as logic[32]
+	}
+
+	/** All handshakes are observed on their actual accepting edge. */
+	process Ports[]()
+	{
+		writeValid = held
+		writeData = Payload(sentCount, writeEpoch)
+		readReady = consume && readCycles >= 64 && (readRandom & 0x700) != 0
+		writeReady = bridge.writeReady
+		readValid = bridge.readValid
+		readData = bridge.readData
+		sent = sentCount
+		received = receivedCount
+		blocked = writeStalled
+		stalled = readStalled
+		drained = sawEmpty && receivedCount == TRANSFERS && !readValid
+	}
+
+	/** Burst/gap stimulus holds valid and data until accepted, even when disabled. */
+	process Write()
+	{
+		var previousStall = false
+		var previousData: logic[32]
+		state Sample {
+			if (previousStall) {
+				assert writeValid && writeData == previousData, "Producer changed a stalled beat"
+			}
+			previousStall = writeValid && !writeReady
+			previousData = writeData
+			writeRandom = (writeRandom * 251 + 17) & 65535
+			if (writeValid && writeReady) {
+				sentCount++
+				held = produce && sentCount + 1 < TRANSFERS && (writeRandom & 0x300) != 0
+			} elif (!held && produce && sentCount < TRANSFERS) {
+				held = (writeRandom & 0x300) != 0
+			}
+			if (writeValid && !writeReady && sentCount > 0) { writeStalled = true }
+			goto Sample
+		}
+	}
+
+	/** Checks ordering, packed data integrity, and output stability while stalled. */
+	process Read[readOrigin]()
+	{
+		var previousStall = false
+		var previousData: logic[32]
+		state Sample {
+			if (previousStall) {
+				assert readValid && readData == previousData, "Output changed a stalled beat"
+			}
+			previousStall = readValid && !readReady
+			previousData = readData
+			readRandom = (readRandom * 251 + 17) & 65535
+			readCycles++
+			if (readValid && !readReady) { readStalled = true }
+			if (!readValid) { sawEmpty = true }
+			if (readValid && readReady) {
+				assert receivedCount < TRANSFERS, "Duplicate stream transfer"
+				assert readData == Payload(receivedCount, readEpoch), "Lost, reordered, torn or stale payload"
+				receivedCount++
+			}
+			goto Sample
+		}
+	}
+}

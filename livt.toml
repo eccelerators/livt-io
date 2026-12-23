@@ -21,6 +21,8 @@ website = "https://eccelerators.com"
 path = "tests"
 components = [
     "CdcTransferTest",
+    "StreamSynchronizerTest",
+    "StreamReadBufferTest",
     "Rtl8211PhyTest",
     "Dp83848PhyTest",
     "Mii100Test",

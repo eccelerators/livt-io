@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Keep stream startup reliable across unequal clock frequencies by holding
+  acknowledgements until both domains have observed cleared FIFO pointers.
+
+### Improved
+
+- Expand stream verification for backpressure, stalled payloads, independent
+  clock rates, stopped clocks and coordinated reset/restart.
+- Clarify stream startup, capacity and physical timing requirements without
+  changing the public adapter API.
+
 ## 1.9.3 - 2026-12-11
 
 ### Fixed

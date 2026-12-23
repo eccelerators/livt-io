@@ -5,7 +5,6 @@ namespace Livt.IO.Cdc
  * Four-phase transfer: request high, acknowledge high, request low, acknowledge low.
  * This interface describes the contract; HandshakeSynchronizer supplies the crossing.
  */
-@Handshake
 interface IHandshake<T>
 {
 	// Producer holds request and payload until the consumer acknowledges.

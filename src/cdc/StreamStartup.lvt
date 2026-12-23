@@ -6,22 +6,29 @@ namespace Livt.IO.Cdc
  */
 component StreamStartup
 {
-	// Owned receiver for the remote clear acknowledgement.
+	// Each side holds clear until both have observed the cleared pointers.
 	remote: ClockedLevelReceiver
+	remotePrepared: ClockedLevelReceiver
+	localCleared: bool
 
 	// Local startup state and combinational clear/enable outputs.
 	phase: logic[2]
 	public clear: out bool
+	public prepared: out bool
 	public active: out bool
 
 	/**
 	 * Uses the local domain and synchronizes the other domain's clear acknowledgement.
 	 * The paired instance must participate in the same coordinated reset sequence.
 	 */
-	new(domain: IContext, otherDomain: IContext, @RefContext(otherDomain) acknowledged: in bool)
+	new(domain: IContext, otherDomain: IContext, localCleared: in bool,
+		@RefContext(otherDomain) acknowledged: in bool,
+		@RefContext(otherDomain) prepared: in bool)
 	{
 		context = domain
+		this.localCleared = localCleared
 		remote = new ClockedLevelReceiver(domain, otherDomain, acknowledged)
+		remotePrepared = new ClockedLevelReceiver(domain, otherDomain, prepared)
 	}
 
 	/**
@@ -29,20 +36,25 @@ component StreamStartup
 	 */
 	process Ports[]()
 	{
-		clear = phase == 0
-		active = phase == 2 && context.rst == 0b0
+		clear = phase < 2
+		prepared = phase != 0 && context.rst == 0b0
+		active = phase == 3 && context.rst == 0b0
 	}
 
 	/**
-	 * Waits for remote clear acknowledgement to rise and then fall before enabling traffic.
+	 * Holds the local clear acknowledgement until the peer confirms observing it.
+	 * Prepared remains asserted until reset, so arbitrarily slow clocks cannot
+	 * miss a short acknowledgement pulse. Both cleared flags must then fall.
 	 */
 	process Advance()
 	{
 		state {
-			if (phase == 0 && remote.value) {
+			if (phase == 0 && localCleared && remote.value) {
 				phase = 1
-			} elif (phase == 1 && !remote.value) {
+			} elif (phase == 1 && remotePrepared.value) {
 				phase = 2
+			} elif (phase == 2 && !localCleared && !remote.value) {
+				phase = 3
 			}
 		}
 	}

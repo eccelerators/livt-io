@@ -1,0 +1,39 @@
+namespace Livt.IO.Tests
+
+using Livt.Collections
+
+/** Independent-clock stream regression using the shared accepted-edge scoreboard. */
+@Test
+component StreamSynchronizerTest
+{
+	@Context(ClockFrequency=13MHz)
+	slow: IContext
+	fastToSlow: StreamTransferScenario<4>
+	slowToFast: StreamTransferScenario<4>
+	minimum: StreamTransferScenario<2, AsyncFifoDistributedRam<logic[32], 2>>
+
+	new()
+	{
+		fastToSlow = new StreamTransferScenario<4>(context, slow, true, true, 0x10203040, 0x10203040)
+		slowToFast = new StreamTransferScenario<4>(slow, context, true, true, 0x10203040, 0x10203040)
+		minimum = new StreamTransferScenario<2, AsyncFifoDistributedRam<logic[32], 2>>(
+			context, slow, true, true, 0x10203040, 0x10203040)
+	}
+
+	/** Scoreboard assertions run in each domain; final observations are test-only. */
+	@Test fn TransfersAcrossBothClockRatiosAndMinimumStorage()
+	{
+		Simulation.Wait(20000)
+		assert (cross fastToSlow.sent) == 128
+		assert (cross fastToSlow.received) == 128
+		assert (cross fastToSlow.blocked)
+		assert (cross fastToSlow.stalled)
+		assert (cross fastToSlow.drained)
+		assert (cross slowToFast.sent) == 128
+		assert (cross slowToFast.received) == 128
+		assert (cross slowToFast.drained)
+		assert (cross minimum.received) == 128
+		assert (cross minimum.blocked)
+		assert (cross minimum.drained)
+	}
+}

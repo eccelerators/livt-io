@@ -66,8 +66,10 @@ component StreamSynchronizer<
 		context = writeDomain
 		readOrigin = readDomain
 		this.writeValid = writeValid
-		writeStartup = new StreamStartup(writeDomain, readDomain, fifo.readCleared)
-		readStartup = new StreamStartup(readDomain, writeDomain, fifo.writeCleared)
+		writeStartup = new StreamStartup(writeDomain, readDomain,
+			fifo.writeCleared, fifo.readCleared, readStartup.prepared)
+		readStartup = new StreamStartup(readDomain, writeDomain,
+			fifo.readCleared, fifo.writeCleared, writeStartup.prepared)
 		output = new StreamReadBuffer<T>(
 			readDomain,
 			readStartup.active,

@@ -1,0 +1,96 @@
+namespace Livt.IO.Tests
+
+using Livt.IO.Cdc
+
+/** Checks the registered FIFO response boundary independently of pointer crossing. */
+@Test
+component StreamReadBufferTest
+{
+	buffer: StreamReadBuffer<logic[16]>
+	source: StreamResponseSource
+	responseValid: bool
+	response: logic[16]
+	ready: bool
+	pop: bool
+	valid: bool
+	data: logic[16]
+	cycles: uint
+	issued: uint
+	received: uint
+	sawStall: bool
+	sawSimultaneous: bool
+	sawReservedFull: bool
+
+	new()
+	{
+		source = new StreamResponseSource(pop)
+		buffer = new StreamReadBuffer<logic[16]>(context, true, responseValid, response, ready)
+	}
+
+	/** Stall the output, then consume while new registered responses arrive. */
+	process Ports[]()
+	{
+		ready = cycles >= 12 && (cycles & 7) != 0
+		pop = buffer.pop
+		valid = buffer.valid
+		data = buffer.data
+		responseValid = source.valid
+		response = source.data
+		issued = source.count
+	}
+
+	/** Emulates the FIFO's one-edge response latency; asserts every accepted beat. */
+	process Transfers()
+	{
+		state {
+			cycles++
+			if (valid && ready) {
+				assert data == (received ^ 0xA55A) as logic[16]
+				assert received < 64
+				received++
+			}
+			if (valid && !ready) { sawStall = true }
+			if (valid && ready && responseValid) { sawSimultaneous = true }
+			if (!pop && issued > 0) { sawReservedFull = true }
+		}
+	}
+
+	/** Requires head replacement and pending-response reservation to be exercised. */
+	@Test fn PreservesPendingResponseWhenConsumerStalls()
+	{
+		Simulation.Wait(1000)
+		assert issued == 64
+		assert received == 64
+		assert sawStall && sawSimultaneous && sawReservedFull
+		assert !valid
+	}
+}
+
+/** Ordinary component exposing the same registered response as AsyncFifoReadSide. */
+component StreamResponseSource
+{
+	pop: bool
+	responseValid: bool
+	response: logic[16]
+	issued: uint
+	public valid: out bool
+	public data: out logic[16]
+	public count: out uint
+	new(pop: in bool) { this.pop = pop }
+	process Ports[]()
+	{
+		valid = responseValid
+		data = response
+		count = issued
+	}
+	process Request()
+	{
+		state {
+			responseValid = pop && issued < 64
+			if (pop && issued < 64) {
+				response = (issued ^ 0xA55A) as logic[16]
+				issued++
+			}
+		}
+	}
+}
