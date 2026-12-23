@@ -24,16 +24,16 @@ component StreamSynchronizerTest
 	@Test fn TransfersAcrossBothClockRatiosAndMinimumStorage()
 	{
 		Simulation.Wait(20000)
-		assert (cross fastToSlow.sent) == 128
+		assert fastToSlow.sent == 128
 		assert (cross fastToSlow.received) == 128
-		assert (cross fastToSlow.blocked)
+		assert fastToSlow.blocked
 		assert (cross fastToSlow.stalled)
 		assert (cross fastToSlow.drained)
 		assert (cross slowToFast.sent) == 128
-		assert (cross slowToFast.received) == 128
-		assert (cross slowToFast.drained)
+		assert slowToFast.received == 128
+		assert slowToFast.drained
 		assert (cross minimum.received) == 128
-		assert (cross minimum.blocked)
+		assert minimum.blocked
 		assert (cross minimum.drained)
 	}
 }

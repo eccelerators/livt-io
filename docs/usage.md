@@ -2,9 +2,13 @@
 
 ## Ethernet MII
 
-Livt.IO 1.4.0 adds `MiiAdapter` and `Phy.Dp83848Phy`. See the
+Use `MiiAdapter` and `Phy.Dp83848Phy` for full-duplex 10/100 Mb/s Ethernet. See the
 [MII construction and clock/reset contract](mii.md) for a wiring fragment and
 [Ethernet contracts](ethernet.md) for the shared MAC APIs.
+
+When upgrading to 1.9.4, existing `MiiAdapter` calls remain unchanged. Direct
+`MiiTransmitter` users must add the frame-control source context as the second
+constructor argument; see [direct transmitter construction](mii.md#direct-transmitter-construction).
 
 ## RAM
 

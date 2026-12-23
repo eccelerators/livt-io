@@ -11,7 +11,7 @@ clock, hardware reset, and startup permission.
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.9.3"
+"Livt.IO" = "1.9.4"
 ```
 
 Construction fragment inside a component whose context runs at 50 MHz:
@@ -82,6 +82,38 @@ MII tests exercise the full adapter at both rates, repeated frames and aborts.
 RX cannot backpressure the PHY. Odd nibble counts, RX_ER, or FIFO overflow mark
 the frame bad; a terminating error token prevents joining it to the next frame.
 The existing MAC validates preamble/FCS, length, and destination filtering.
+
+## Direct transmitter construction
+
+Most applications should use `MiiAdapter`, which owns the transmitter and wires
+its clock-domain boundaries. Its constructor is unchanged in 1.9.4.
+
+When composing a custom media adapter, construct `MiiTransmitter` with both the
+transmit context and the source context of the frame-control signals:
+
+```livt
+transmit = new MiiTransmitter(
+    transmitContext,
+    macContext,
+    commit,
+    drop,
+    txQueue.readValid,
+    txQueue.readData
+)
+```
+
+In this fragment, `commit` and `drop` originate in `macContext`; the FIFO's read
+endpoint runs in `transmitContext`. Version 1.9.4 adds the second constructor
+argument, so direct callers must supply that source context when upgrading.
+The constructor declares `commit` and `drop` with `@RefContext(source)`; FIFO
+`valid` and `data` retain the transmitter's context.
+
+The producer toggles `commit` to announce a complete frame and holds both
+`commit` and `drop` stable until acknowledgement. The transmitter synchronizes
+the commit toggle before consuming the held discard decision. Declaring the
+source context does not add synchronization stages or change transfer timing.
+Completion outputs belong to the transmit context; use an explicit completion
+receiver when returning them to the MAC context, as `MiiAdapter` does.
 
 ## Physical constraints
 

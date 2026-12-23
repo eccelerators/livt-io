@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.9.4 - 2026-12-23
 
 ### Fixed
 
 - Keep stream startup reliable across unequal clock frequencies by holding
   acknowledgements until both domains have observed cleared FIFO pointers.
+- Preserve the source clock context of MII frame commit and discard signals
+  through transmitter construction, retaining the existing synchronization
+  stages and serialization timing.
 
 ### Improved
 
@@ -13,6 +16,17 @@
   clock rates, stopped clocks and coordinated reset/restart.
 - Clarify stream startup, capacity and physical timing requirements without
   changing the public adapter API.
+- Document direct MII transmitter construction and include the MII integration
+  guide in published packages.
+
+### Compatibility
+
+- Direct `MiiTransmitter` construction now requires the source context as the
+  second argument: `(domain, source, commit, drop, valid, data)`. The `commit`
+  and `drop` signals belong to `source`; FIFO `valid` and `data` belong to
+  the transmit `domain`.
+- `MiiAdapter` and stream adapter constructor calls are unchanged.
+- Dependencies remain Livt.Base 1.3.0 and Livt.Collections 1.4.6.
 
 ## 1.9.3 - 2026-12-11
 

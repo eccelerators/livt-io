@@ -31,7 +31,7 @@ both domains together to discard queued data and restart; independent endpoint
 reset is not supported. The [stream contract](docs/cdc-contracts.md#stream-adapter)
 describes backpressure, storage capacity and FPGA timing responsibilities.
 
-Version 1.9.3 provides the following hardware components and contracts:
+Version 1.9.4 provides the following hardware components and contracts:
 
 - `Livt.IO.IReadOnlyBlockDevice` / `BlockReadState`: transport-independent, retained block reads with explicit cancellation and release.
 - `Livt.IO.SequentialRam<T, CAPACITY, STYLE>`: compact scheduled storage requiring sequential calls; no internal arbitration. Defaults to block RAM.
@@ -75,11 +75,23 @@ Version 1.9.3 provides the following hardware components and contracts:
 
 ```toml
 [dependencies]
-"Livt.IO" = "1.9.3"
+"Livt.IO" = "1.9.4"
 ```
 
 `Livt.IO` is part of the official Livt base library package set. New packages
 should depend on `Livt.IO`; `Livt.IO` supersedes the standalone `Ram` and `Uart` packages for new code.
+
+## New in 1.9.4
+
+Stream synchronization starts reliably across unequal clock frequencies and
+waits for both domains before accepting traffic. MII transmission now explicitly
+identifies the source context of its frame commit and discard signals, preserving
+the existing synchronization stages and transfer timing.
+
+`MiiAdapter` and the stream adapter retain their public APIs. If you instantiate
+`MiiTransmitter` directly, pass the source context as its second constructor
+argument; see [MII transmitter construction](docs/mii.md#direct-transmitter-construction).
+Dependencies remain Livt.Base 1.3.0 and Livt.Collections 1.4.6.
 
 ## New in 1.9.3
 
